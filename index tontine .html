@@ -1,0 +1,497 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Tontine – Ébauche</title>
+<style>
+:root{--bg:#f6f4ef;--card:#fff;--tx:#1d2420;--mu:#6b746e;--ac:#1f7a4d;--ac2:#e3f1e8;--bd:#e3e0d6;--wa:#b4531c;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#121613;--card:#1c221e;--tx:#eef2ee;--mu:#98a39b;--ac:#4cc58a;--ac2:#1d3427;--bd:#2c352f;--wa:#f09a5f;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#121613;--card:#1c221e;--tx:#eef2ee;--mu:#98a39b;--ac:#4cc58a;--ac2:#1d3427;--bd:#2c352f;--wa:#f09a5f;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding-bottom:84px}
+main{max-width:560px;margin:0 auto;padding:16px}
+h1{font-size:20px;margin:0}h2{font-size:15px;margin:0 0 8px}
+.sub{color:var(--mu);font-size:13px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:14px;margin:12px 0}
+.pot{font-size:28px;font-weight:700;color:var(--ac)}
+.row{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--bd)}
+.row:first-child{border-top:0}.grow{flex:1;min-width:0}
+.row.got{background:var(--ac2);border-radius:10px;padding:10px;border-top-color:transparent}
+.row.got .av{background:var(--card)}
+.av{width:36px;height:36px;border-radius:50%;background:var(--ac2);color:var(--ac);display:grid;place-items:center;font-weight:700;flex:none}
+button{font:inherit;border:0;border-radius:10px;padding:11px 14px;background:var(--ac);color:#fff;font-weight:600;cursor:pointer;width:100%}
+button.sec{background:var(--ac2);color:var(--ac);border:1px solid var(--ac)}button.del{background:var(--card);color:var(--wa);border:1px solid var(--bd);width:auto;padding:6px 10px;font-size:14px}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) button.del{background:#2f3a32;border-color:#7a8d80}:root:not([data-theme="light"]) button.sec{border:1px solid #3f8a62}}
+:root[data-theme="dark"] button.del{background:#2f3a32;border-color:#7a8d80}
+:root[data-theme="dark"] button.sec{border:1px solid #3f8a62}
+:root{--pu:#8e2a8e}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--pu:#c77dd1}}
+:root[data-theme="dark"]{--pu:#c77dd1}
+input,select{font:inherit;width:100%;padding:10px;border:1px solid var(--pu);border-radius:10px;background:var(--bg);color:var(--tx)}
+input::placeholder{color:var(--mu);opacity:.85}
+:root{--sh:0 1px 2px rgba(40,20,60,.08),0 4px 12px rgba(40,20,60,.10);--shh:0 2px 4px rgba(40,20,60,.10),0 8px 20px rgba(40,20,60,.16);--ring:rgba(142,42,142,.22)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--sh:0 1px 2px rgba(0,0,0,.4),0 4px 12px rgba(0,0,0,.35);--shh:0 2px 4px rgba(0,0,0,.45),0 8px 20px rgba(0,0,0,.5);--ring:rgba(199,125,209,.3)}}
+:root[data-theme="dark"]{--sh:0 1px 2px rgba(0,0,0,.4),0 4px 12px rgba(0,0,0,.35);--shh:0 2px 4px rgba(0,0,0,.45),0 8px 20px rgba(0,0,0,.5);--ring:rgba(199,125,209,.3)}
+input:not([type=checkbox]),select{box-shadow:var(--sh);transition:box-shadow .2s,background .2s,border-color .2s}
+input:not([type=checkbox]):hover,select:hover{box-shadow:var(--shh)}
+input:not([type=checkbox]):focus,select:focus{box-shadow:0 0 0 4px var(--ring),var(--shh)}
+button{box-shadow:var(--sh);transition:box-shadow .2s,transform .15s,filter .2s}
+button:hover{box-shadow:var(--shh);transform:translateY(-1px);filter:brightness(1.05)}
+button:active{transform:translateY(0);box-shadow:var(--sh)}
+button:disabled{box-shadow:none;opacity:.6;cursor:default}
+input:not([type=checkbox]):hover,select:hover,input:not([type=checkbox]):focus,select:focus{background:#bfe6fb;color:#10202a;outline:none}
+input:not([type=checkbox]):hover::placeholder,input:not([type=checkbox]):focus::placeholder{color:#4a6272}
+label{display:block;font-size:13px;color:var(--mu);margin:10px 0 4px}
+.bar{height:8px;background:var(--ac2);border-radius:6px;overflow:hidden;margin:8px 0}.bar i{display:block;height:100%;background:var(--ac)}
+.ben{text-align:center;padding:10px 0}.ben b{display:block;font-size:24px}
+input[type=checkbox]{width:22px;height:22px;accent-color:var(--ac)}
+.tag{font-size:12px;padding:2px 8px;border-radius:20px;background:var(--ac2);color:var(--ac)}
+.warn{color:var(--wa);font-size:14px;margin:8px 0}
+nav{position:fixed;left:0;right:0;bottom:0;display:flex;background:var(--card);border-top:1px solid var(--bd);padding-bottom:env(safe-area-inset-bottom,0px)}
+nav a{flex:1;text-align:center;padding:10px 4px;font-size:12px;color:var(--mu);cursor:pointer}
+nav a b{display:block;font-size:20px}nav a.on{color:var(--ac);font-weight:700}
+.add{display:flex;gap:8px}.add button{width:auto}
+#toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom,0px));transform:translate(-50%,12px);background:var(--tx);color:var(--bg);padding:12px 18px;border-radius:12px;box-shadow:var(--shh);font-weight:600;opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;z-index:50;max-width:90vw;text-align:center}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+.pv{background:#fff;color:#111;border-radius:12px;padding:16px;margin:12px 0;overflow-x:auto}.pv .s{color:#555;margin:2px 0 14px}.pv table{width:100%;border-collapse:collapse;margin-top:10px}.pv th,.pv td{border:1px solid #888;padding:6px 8px;text-align:left;font-size:14px}.pv th{background:#eee}
+.pv .sig{display:flex;justify-content:space-between;align-items:flex-end;gap:24px;margin-top:40px;break-inside:avoid}.pv .sig .l{flex:1}.pv .sig .r{width:50%}.pv .sig .sp{height:90px;border:1px solid #888;margin:6px 0}
+@media print{.noprint{display:none!important}.pv{padding:0;margin:0;border-radius:0}}
+@media print{nav,#toast,button{display:none!important}body{background:#fff;color:#000;padding:0}.card{box-shadow:none;break-inside:avoid}}
+</style></head><body>
+<main id="app"></main><nav id="nav"></nav>
+<script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore-compat.js"></script>
+<script src="config.js"></script>
+<script>
+const K="tontine-ebauche-v1";let S=null,A=null;
+try{A=JSON.parse(localStorage.getItem(K))}catch(e){}
+const newT=n=>({id:Date.now(),name:n||"Ma tontine",amount:10000,cur:"FCFA",freq:"mensuelle",members:[],done:[],cur_b:null,paid:{},late:{},hist:[],cycle:1,penalty:500,fines:0,perDay:0,paidAt:{},due:null});
+if(A&&A.members){const o=A;A={theme:o.theme||"auto",active:null,list:[Object.assign(newT(o.name),o,{id:1})]}}
+A=A||{theme:"auto",active:null,list:[]};
+const norm=()=>A.list.forEach(t=>{t.penalty=t.penalty??500;t.fines=t.fines||0;t.late=t.late||{};t.paidAt=t.paidAt||{};t.perDay=t.perDay||0});norm();
+S=A.list.find(t=>t.id===A.active)||null;
+A.theme=A.theme||"auto";A.users=A.users||[];A.session=A.session||null;
+const applyTheme=()=>{if(A.theme==="auto")document.documentElement.removeAttribute("data-theme");else document.documentElement.setAttribute("data-theme",A.theme)};applyTheme();
+const lsave=()=>{try{localStorage.setItem(K,JSON.stringify(A))}catch(e){}};
+const save=()=>{lsave();push()};
+/* ===== Synchronisation Firebase (espace partagé) ===== */
+const CLOUD=!!(typeof FIREBASE_CONFIG!=="undefined"&&FIREBASE_CONFIG&&window.firebase);
+const cloud={ok:false,db:null,unsub:null,ready:null};
+function cloudInit(){
+  if(!CLOUD)return Promise.reject(new Error("off"));
+  if(!cloud.ready)cloud.ready=(async()=>{firebase.initializeApp(FIREBASE_CONFIG);await firebase.auth().signInAnonymously();cloud.db=firebase.firestore();cloud.ok=true})();
+  return cloud.ready;
+}
+let pushT=null;
+function push(){if(!cloud.ok||!A.esp)return;clearTimeout(pushT);pushT=setTimeout(doPush,400)}
+async function doPush(){
+  if(!cloud.ok||!A.esp)return;let nr=0;const ref=cloud.db.collection("espaces").doc(A.esp);
+  try{
+    await cloud.db.runTransaction(async tx=>{
+      const d=await tx.get(ref),r=d.exists?(d.data().rev||0):0;
+      if(r>(A.rev||0))throw{conflict:true};
+      nr=r+1;tx.set(ref,{users:JSON.parse(JSON.stringify(A.users)),list:JSON.parse(JSON.stringify(A.list)),rev:nr,t:Date.now()});
+    });
+    A.rev=nr;lsave();
+  }catch(e){
+    if(e&&e.conflict){toast("⚠ Un autre administrateur a modifié les données : mise à jour en cours, refaites votre action");ref.get().then(x=>{if(x.exists)applyRemote(x.data())})}
+    else toast("Synchronisation impossible (vérifiez la connexion)");
+  }
+}
+function applyRemote(d,quiet){
+  A.users=d.users||[];A.list=d.list||[];A.rev=d.rev||0;norm();
+  S=A.list.find(t=>t.id===A.active)||null;if(!S)A.active=null;
+  lsave();if(quiet)return;
+  const e=document.activeElement;if(e&&/INPUT|SELECT|TEXTAREA/.test(e.tagName))return;
+  render();
+}
+function startSync(){
+  if(!cloud.ok||!A.esp)return;if(cloud.unsub){cloud.unsub();cloud.unsub=null}
+  cloud.unsub=cloud.db.collection("espaces").doc(A.esp).onSnapshot(s=>{
+    if(!s.exists||s.metadata.hasPendingWrites)return;const d=s.data();
+    if((d.rev||0)<=(A.rev||0))return;applyRemote(d);
+  },()=>toast("Synchronisation interrompue"));
+}
+function espView(){
+  $("nav").innerHTML="";
+  $("app").innerHTML=`<h1>Espace de la tontine</h1><div class="sub">L’espace regroupe les comptes et les tontines partagés entre tous les administrateurs.</div>
+  <div class="card"><h2>Rejoindre un espace</h2><p class="sub">Entrez le code reçu du Super administrateur.</p><input id="ec" placeholder="Code de l’espace" autocapitalize="none" autocomplete="off"><button style="margin-top:8px" onclick="joinEsp()">Rejoindre</button></div>
+  <div class="card"><h2>Créer un nouvel espace</h2><p class="sub">Réservé au Super administrateur : crée l’espace et son code secret.</p><button class="sec" onclick="newEsp()">Créer un espace</button></div>`;
+}
+async function newEsp(){
+  try{await cloudInit()}catch(e){toast("Serveur injoignable : vérifiez config.js et la connexion");return}
+  A.esp=Array.from(crypto.getRandomValues(new Uint8Array(12))).map(b=>"abcdefghjkmnpqrstuvwxyz23456789"[b%31]).join("");A.rev=0;
+  startSync();save();render();toast(A.users.length?"✓ Espace créé":"✓ Espace créé : créez maintenant le compte Super administrateur");
+}
+async function joinEsp(){
+  const c=($("ec").value||"").trim().toLowerCase();if(c.length<8){toast("Code invalide");return}
+  try{
+    await cloudInit();const d=await cloud.db.collection("espaces").doc(c).get();
+    if(!d.exists){toast("Aucun espace avec ce code");return}
+    A.esp=c;A.rev=0;applyRemote(d.data(),true);startSync();render();toast("✓ Espace rejoint");
+  }catch(e){toast("Connexion impossible")}
+}
+
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const fmt=n=>Number(n).toLocaleString("fr-FR")+" "+S.cur;
+const mem=id=>S.members.find(m=>m.id===id);
+let tab="tour",confirmClose=false,confirmReset=false,confirmZero=false,setSec=null,drawing=false;
+
+function render(){
+  if(!cur()){stopChat();auth();return}
+  if(!S){stopChat();home();return}
+  if(pv){printView();return}
+  const n=S.members.length,pot=S.amount*n;
+  let h=`<button class="del" style="margin-bottom:8px" onclick="back()">← Mes tontines</button><h1>${esc(S.name)} <button class="del" onclick="go('reglages');setSec='par';render()" aria-label="Renommer la tontine">✏️</button></h1><div class="sub">Cycle ${S.cycle} · ${n} membre${n>1?"s":""} · cotisation ${esc(S.freq)} de ${fmt(S.amount)}</div>`;
+  if(tab==="tour")h+=tour(n,pot);
+  if(tab==="membres")h+=membres();
+  if(tab==="chat")h+=chatView();
+  if(tab==="histo")h+=histo();
+  if(tab==="reglages")h+=reglages();
+  $("app").innerHTML=h;if(tab==="chat")initChat();else stopChat();
+  const T=[["tour","🎯","Tour"],["membres","👥","Membres"],["chat","💬","Messages"],["histo","📜","Historique"],["reglages","⚙️","Réglages"]];
+  $("nav").innerHTML=T.map(t=>`<a class="${tab===t[0]?"on":""}" onclick="go('${t[0]}')"><b>${t[1]}</b>${t[2]}</a>`).join("");
+}
+function go(t){pv=null;tab=t;editId=null;setSec=null;confirmClose=confirmReset=confirmZero=false;render();scrollTo(0,0)}
+
+function tour(n,pot){
+  if(n<2)return`<div class="card">Ajoutez au moins 2 membres dans l’onglet <b>Membres</b> pour démarrer la tontine.</div>`;
+  const left=S.members.filter(m=>!S.done.includes(m.id));
+  let h=`<div class="card"><div class="sub">Tour ${Math.min(S.done.length+(S.cur_b?0:1),n)} sur ${n}</div><div class="pot">${fmt(pot)}</div><div class="sub">cagnotte de ce tour</div></div>`;
+  if(!S.cur_b){
+    if(!left.length)return h+`<div class="card"><h2>Cycle terminé 🎉</h2><p class="sub">Tous les membres ont reçu la cagnotte.</p><button onclick="newCycle()">Démarrer un nouveau cycle</button></div>`;
+    return h+`<div class="card"><h2>Tirage au sort</h2><div class="ben"><b id="draw">?</b><span class="sub">${left.length} membre${left.length>1?"s":""} pas encore servi${left.length>1?"s":""}</span></div><button ${drawing?"disabled":""} onclick="draw()">Tirer le bénéficiaire</button></div>`;
+  }
+  const b=mem(S.cur_b),cnt=S.members.filter(m=>S.paid[m.id]).length;
+  h+=`<div class="card ben"><span class="sub">Bénéficiaire du tour</span><b>${esc(b.name)}</b></div>
+  <div class="card"><label style="margin:0 0 4px">Date limite de cotisation</label><input type="date" value="${S.due||""}" onchange="setDue(this.value)"><div class="sub" style="margin-top:6px">Après cette date, le retard est calculé automatiquement.</div></div>
+  <div class="card"><h2>Cotisations reçues : ${cnt}/${n}</h2>${totalFine()?`<div class="sub">Pénalités à encaisser : ${fmt(totalFine())}</div>`:""}<div class="bar"><i style="width:${cnt/n*100}%"></i></div>`;
+  h+=S.members.map(m=>`<label class="row" style="margin:0;color:inherit;font-size:16px"><input type="checkbox" ${S.paid[m.id]?"checked":""} onchange="pay(${m.id},this.checked)"><span class="grow">${esc(m.name)}${S.paid[m.id]?' <span class="tag">✓ payé</span>':""}${m.phone?`<br><a class="sub" href="tel:${esc(m.phone)}" style="color:var(--mu)">${esc(m.phone)}</a>`:""}</span>${m.id===S.cur_b?'<span class="tag">bénéficiaire</span>':""}<button class="del" onclick="late(${m.id})">${lateOf(m).late?"⏰ "+fmt(fineOf(m))+(lateOf(m).days?" · "+lateOf(m).days+" j":""):"Retard ?"}</button></label>`).join("")+`</div>`;
+  if(confirmClose)h+=`<div class="warn">Il manque ${n-cnt} cotisation${n-cnt>1?"s":""}. Clôturer quand même ?</div>`;
+  return h+(1?`<button class="sec" style="margin-bottom:10px" onclick="showPrint('tour')">🖨️ Imprimer le suivi du tour</button>`:"")+`<button onclick="closeRound(${n},${cnt})">${confirmClose?"Oui, clôturer le tour":"Clôturer le tour"}</button>`;
+}
+function draw(){
+  const left=S.members.filter(m=>!S.done.includes(m.id));drawing=true;
+  const el=$("draw");let i=0;
+  const t=setInterval(()=>{el.textContent=left[i++%left.length].name},90);
+  setTimeout(()=>{clearInterval(t);const w=left[Math.floor(Math.random()*left.length)];
+    S.cur_b=w.id;S.paid={};S.late={};S.paidAt={};S.due=addD({hebdomadaire:7,mensuelle:30,trimestrielle:90}[S.freq]||30);drawing=false;save();render();toast("🎯 Bénéficiaire : "+w.name)},1600);
+  render();$("draw")&&0;
+}
+const iso=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+const today=()=>iso(new Date());
+const addD=n=>{const d=new Date();d.setDate(d.getDate()+n);return iso(d)};
+const dd=(a,b)=>Math.round((new Date(a)-new Date(b))/864e5);
+function lateOf(m){let d=0;if(S.due)d=Math.max(0,dd(S.paid[m.id]?(S.paidAt[m.id]||today()):today(),S.due));return{late:d>0||!!S.late[m.id],days:d}}
+const fineOf=m=>{const x=lateOf(m);return x.late?S.penalty+S.perDay*x.days:0};
+const totalFine=()=>S.members.reduce((a,m)=>a+fineOf(m),0);
+function setDue(v){S.due=v||null;save();render();toast("✓ Date limite mise à jour")}
+function pay(id,v){S.paid[id]=v;if(v)S.paidAt[id]=today();else delete S.paidAt[id];confirmClose=false;save();render();toast(v?"✓ Cotisation de "+mem(id).name+" enregistrée":"Paiement de "+mem(id).name+" annulé")}
+let DL=null;
+if(!window.claude){DL={save:async({filename,data})=>{const b=new Blob([data],{type:"application/octet-stream"}),u=URL.createObjectURL(b),a=document.createElement("a");a.href=u;a.download=filename;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000)}}}
+try{window.claude&&claude.use("downloads").then(d=>{DL=d;if(S&&tab==="histo")render()}).catch(()=>{})}catch(e){}
+function printParts(k){
+  const d=new Date().toLocaleDateString("fr-FR"),fd=s=>s?s.split("-").reverse().join("/"):"—";
+  const tb=(h,r)=>`<table><tr>${h.map(x=>`<th>${x}</th>`).join("")}</tr>${r.map(c=>`<tr>${c.map(x=>`<td>${esc(x)}</td>`).join("")}</tr>`).join("")}</table>`;
+  let t="",b="";
+  if(k==="membres"){t="Liste des membres";b=tb(["N°","Nom","Téléphone","Statut"],sortedM().map((m,i)=>[i+1,m.name,m.phone||"",S.done.includes(m.id)?"A déjà reçu":"Pas encore servi"]))}
+  if(k==="histo"){t="Historique des tours";b=tb(["Cycle","Tour","Bénéficiaire","Date","Cotisations","Montant","Pénalités"],sortedH().map(h=>[h.cycle,h.round,h.name,h.date,h.cnt+"/"+h.n,fmt(h.amt),fmt(h.fine||0)]))+`<p><b>Total distribué :</b> ${fmt(S.hist.reduce((a,h)=>a+h.amt,0))} · <b>Caisse des pénalités :</b> ${fmt(S.fines)}</p>`}
+  if(k==="tour"){const bn=mem(S.cur_b);if(!bn)return null;t="Suivi du tour en cours";b=`<p><b>Bénéficiaire :</b> ${esc(bn.name)} · <b>Date limite :</b> ${fd(S.due)} · <b>Cagnotte :</b> ${fmt(S.amount*S.members.length)}</p>`+tb(["Nom","Téléphone","Payé","Date de paiement","Pénalité"],S.members.map(m=>[m.name,m.phone||"",S.paid[m.id]?"Oui":"Non",S.paidAt[m.id]?fd(S.paidAt[m.id]):"",fmt(fineOf(m))]))}
+  return{t,b,d};
+}
+let pv=null;
+function showPrint(k){const p=printParts(k);if(!p){toast("Rien à imprimer pour le moment");return}pv={k,t:p.t,b:p.b,d:p.d};render();scrollTo(0,0)}
+function printView(){
+  $("nav").innerHTML="";
+  $("app").innerHTML=`<div class="noprint"><button class="del" style="margin-bottom:8px" onclick="pv=null;render()">← Retour</button><div class="card"><h2>Aperçu avant impression</h2><p class="sub">Pour imprimer ou enregistrer en PDF : appuyez sur le menu ⋮ de Chrome, puis <b>Partager</b> → <b>Imprimer</b> (sur ordinateur : Ctrl + P).</p><button onclick="try{window.print()}catch(e){}toast('Si rien ne s’ouvre, utilisez le menu ⋮ du navigateur → Partager → Imprimer')">🖨️ Imprimer</button>${DL?`<button class="sec" style="margin-top:8px" onclick="printDoc(pv.k)">Télécharger le fichier imprimable</button>`:""}</div></div><div class="pv"><h1>${esc(S.name)}</h1><div class="s">${pv.t} · ${pv.d} · cotisation ${fmt(S.amount)} (${esc(S.freq)})</div>${pv.b}<div class="sig"><div class="l">Fait le ${pv.d}</div><div class="r"><b>Signature du responsable</b><div class="sp"></div>Nom : ______________________</div></div></div>`;
+}
+async function printDoc(k){
+  const p=printParts(k);if(!p||!DL)return;const{t,b,d}=p;
+  const html=`<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><title>${esc(S.name)} – ${t}</title><style>body{font:14px/1.5 system-ui,Arial,sans-serif;color:#111;margin:24px}h1{font-size:22px;margin:0}.s{color:#555;margin:2px 0 14px}table{width:100%;border-collapse:collapse;margin-top:10px}th,td{border:1px solid #888;padding:6px 8px;text-align:left}th{background:#eee}.sig{display:flex;justify-content:space-between;align-items:flex-end;gap:24px;margin-top:40px;break-inside:avoid}.sig .l{flex:1}.sig .r{width:50%}.sig .sp{height:90px;border:1px solid #888;margin:6px 0}</style></head><body><h1>${esc(S.name)}</h1><div class="s">${t} · ${d} · cotisation ${fmt(S.amount)} (${esc(S.freq)})</div>${b}<div class="sig"><div class="l">Fait le ${d}</div><div class="r"><b>Signature du responsable</b><div class="sp"></div>Nom : ______________________</div></div><script>window.onload=function(){setTimeout(function(){window.print()},300)}<\/script></body></html>`;
+  try{await DL.save({filename:(S.name.replace(/[^\w\- ]+/g,"").trim()||"tontine")+" - "+k+".html",data:html});toast("✓ Fichier prêt : ouvrez-le pour imprimer")}catch(e){}
+}
+async function exportCsv(){
+  const q=v=>`"${String(v).replace(/"/g,'""')}"`;
+  const rows=[["Cycle","Tour","Bénéficiaire","Date","Cotisations reçues","Membres","Montant distribué","Pénalités"],...S.hist.slice().reverse().map(h=>[h.cycle,h.round,h.name,h.date,h.cnt,h.n,h.amt,h.fine||0])];
+  const csv="\ufeff"+rows.map(r=>r.map(q).join(";")).join("\r\n");
+  try{await DL.save({filename:(S.name.replace(/[^\w\- ]+/g,"").trim()||"tontine")+" - recapitulatif.csv",data:csv});toast("✓ Récapitulatif exporté")}catch(e){}
+}
+function late(id){S.late[id]=!S.late[id];save();render();toast(S.late[id]?"⏰ Retard marqué":"Retard retiré")}
+function closeRound(n,cnt){
+  if(cnt<n&&!confirmClose){confirmClose=true;render();toast("Cotisations manquantes : appuie encore pour confirmer");return}
+  const b=mem(S.cur_b);
+  const fine=totalFine();S.fines+=fine;
+  S.hist.unshift({cycle:S.cycle,round:S.done.length+1,name:b.name,amt:S.amount*cnt,cnt,n,fine,date:new Date().toLocaleDateString("fr-FR")});
+  S.done.push(S.cur_b);S.cur_b=null;S.paid={};S.late={};S.paidAt={};S.due=null;confirmClose=false;save();render();toast("✓ Tour clôturé : "+b.name+" a reçu la cagnotte");
+}
+function newCycle(){S.cycle++;S.done=[];save();render();toast("✓ Nouveau cycle démarré")}
+
+function membres(){
+  return`<div class="card"><h2>Ajouter un membre</h2><input id="mn" placeholder="Nom du membre (ex. : Awa Traoré)" maxlength="40"><input id="mp" type="tel" placeholder="Téléphone (ex. : 07 12 34 56 78)" maxlength="20" style="margin-top:8px">${CP?`<button class="sec" style="margin-top:8px" onclick="pickC('mn','mp')">📇 Choisir dans mes contacts</button>`:""}<button class="sec" style="margin-top:8px" onclick="$('vf').click()">📄 Importer un contact (.vcf)</button><input id="vf" type="file" accept=".vcf,.vcard,text/vcard,text/x-vcard,text/directory" style="display:none" onchange="impVcf(this,'mn','mp')"><button style="margin-top:8px" onclick="addM()">Ajouter</button></div>
+  <div class="card">${S.members.length>1?`<label style="margin:0 0 4px">Trier par</label><select onchange="setSort(this.value)" style="margin-bottom:6px">${[["old","Plus ancien d’abord"],["new","Plus récent d’abord"],["az","Alphabétique A → Z"],["za","Alphabétique Z → A"]].map(o=>`<option value="${o[0]}" ${(A.msort||"old")===o[0]?"selected":""}>${o[1]}</option>`).join("")}</select>`:""}${S.members.length?sortedM().map(m=>`<div class="row${S.done.includes(m.id)?" got":""}"><div class="av">${esc(m.name[0].toUpperCase())}</div>${editId===m.id?`<div class="grow"><input id="en" value="${esc(m.name)}" placeholder="Nom du membre" maxlength="40"><input id="ep" type="tel" value="${esc(m.phone||"")}" placeholder="Téléphone (ex. : 07 12 34 56 78)" maxlength="20" style="margin-top:6px">${CP?`<button class="sec" style="margin-top:6px" onclick="pickC('en','ep')">📇 Choisir dans mes contacts</button>`:""}<button class="sec" style="margin-top:6px" onclick="$('vf2').click()">📄 Importer un contact (.vcf)</button><input id="vf2" type="file" accept=".vcf,.vcard,text/vcard,text/x-vcard,text/directory" style="display:none" onchange="impVcf(this,'en','ep')"><div class="add" style="margin-top:6px"><button onclick="saveM(${m.id})">Enregistrer</button><button class="sec" onclick="editId=null;render()">Annuler</button></div></div>`:`<div class="grow">${esc(m.name)}${S.done.includes(m.id)?' <span class="tag">servi</span>':""}<div class="sub">${m.phone?`<a href="tel:${esc(m.phone)}" style="color:inherit">${esc(m.phone)}</a>`:"Pas de téléphone"}</div></div><button class="del" onclick="editId=${m.id};render()">Modifier</button><button class="del" onclick="delM(${m.id})">Retirer</button>`}</div>`).join(""):`<span class="sub">Aucun membre pour l’instant.</span>`}</div>${S.members.length?`<button class="sec" onclick="showPrint('membres')">🖨️ Imprimer la liste des membres</button>`:""}`;
+}
+function addM(){const v=$("mn").value.trim();if(!v){toast("Entrez d’abord un nom");return}S.members.push({id:Date.now(),name:v,phone:$("mp").value.trim()});save();render();$("mn").focus();toast("✓ Membre ajouté")}
+let editId=null;
+const CP=!!(navigator.contacts&&navigator.contacts.select);
+function parseVcf(t){
+  return t.split(/BEGIN:VCARD/i).slice(1).map(c=>{
+    let name="",tel="";
+    for(const l of c.replace(/\r?\n[ \t]/g,"").split(/\r?\n/)){
+      const m=l.match(/^(?:[a-z0-9]+\.)?([A-Z]+)(?:;[^:]*)?:(.*)$/i);if(!m)continue;
+      const k=m[1].toUpperCase(),v=m[2].trim();
+      if(k==="FN"&&!name)name=v;
+      if(k==="N"&&!name)name=v.split(";").filter(Boolean).reverse().join(" ").trim();
+      if(k==="TEL"&&!tel)tel=v.replace(/[^\d+]/g,"");
+    }
+    return{name,tel};
+  }).filter(x=>x.tel||x.name);
+}
+function impVcf(el,n,t){
+  const f=el.files[0];el.value="";if(!f)return;
+  const r=new FileReader();
+  r.onerror=()=>toast("Lecture du fichier impossible");
+  r.onload=()=>{
+    const L=parseVcf(String(r.result||""));
+    if(!L.length){toast("Aucun contact trouvé dans ce fichier");return}
+    const c=L[0],pn=$(n),pt=$(t);
+    if(!c.tel){toast("Ce contact n’a pas de numéro de téléphone");return}
+    if(pt){pt.value=c.tel;pt.dispatchEvent(new Event("input",{bubbles:true}))}
+    if(c.name&&pn&&!pn.value.trim())pn.value=c.name;
+    toast("✓ Numéro importé : "+c.tel+(L.length>1?" (1er contact sur "+L.length+")":""));
+  };
+  r.readAsText(f);
+}
+async function pickC(n,t){
+  try{
+    const r=await navigator.contacts.select(["name","tel"],{multiple:false});
+    if(!r||!r.length){toast("Aucun contact choisi");return}
+    const c=r[0],tel=String((c.tel&&c.tel[0])||"").replace(/[^\d+]/g,""),nm=String((c.name&&c.name[0])||"").trim(),pn=$(n),pt=$(t);
+    if(!tel){toast("Ce contact n’a pas de numéro de téléphone");return}
+    if(!pt){toast("Champ téléphone introuvable, réessayez");return}
+    pt.value=tel;pt.dispatchEvent(new Event("input",{bubbles:true}));
+    if(nm&&pn&&!pn.value.trim())pn.value=nm;
+    toast("✓ Numéro importé : "+tel);
+  }catch(e){toast("Contacts : "+((e&&e.name)||"erreur")+(e&&e.message?" – "+e.message:""))}
+}
+function sortedM(){
+  const a=S.members.slice(),k=A.msort||"old",c=(x,y)=>x.name.localeCompare(y.name,"fr",{sensitivity:"base"});
+  if(k==="az")a.sort(c);else if(k==="za")a.sort((x,y)=>c(y,x));else if(k==="new")a.reverse();
+  return a;
+}
+function setSort(v){A.msort=v;save();render()}
+function saveM(id){const m=mem(id),v=$("en").value.trim();if(v){m.name=v;m.phone=$("ep").value.trim()}editId=null;save();render();toast(v?"✓ Membre modifié":"Le nom ne peut pas être vide")}
+function delM(id){if(S.cur_b===id){toast("Impossible : ce membre est le bénéficiaire du tour");return}S.members=S.members.filter(m=>m.id!==id);S.done=S.done.filter(x=>x!==id);delete S.paid[id];save();render();toast("✓ Membre retiré")}
+
+function sortedH(){
+  const a=S.hist.slice().sort((x,y)=>x.cycle-y.cycle||x.round-y.round);
+  return (A.hsort||"desc")==="asc"?a:a.reverse();
+}
+function setHSort(v){A.hsort=v;save();render()}
+function histo(){
+  const tot=S.hist.reduce((a,h)=>a+h.amt,0);
+  return`<div class="card"><div class="sub">Total distribué</div><div class="pot">${fmt(tot)}</div></div><div class="card"><div class="sub">Caisse des pénalités</div><div class="pot">${fmt(S.fines)}</div></div>${S.hist.length?`<div class="add">${DL?`<button class="sec" style="flex:1" onclick="exportCsv()">Exporter (CSV)</button>`:""}<button class="sec" style="flex:1" onclick="showPrint('histo')">🖨️ Imprimer</button></div>`:""}<div class="card">`+(S.hist.length>1?`<label style="margin:0 0 4px">Trier par cycle</label><select onchange="setHSort(this.value)" style="margin-bottom:6px">${[["desc","Cycle décroissant (récent d’abord)"],["asc","Cycle croissant (ancien d’abord)"]].map(o=>`<option value="${o[0]}" ${(A.hsort||"desc")===o[0]?"selected":""}>${o[1]}</option>`).join("")}</select>`:"")+
+  (S.hist.length?sortedH().map(h=>`<div class="row"><div class="grow"><b>${esc(h.name)}</b><div class="sub">Cycle ${h.cycle} · tour ${h.round} · ${h.date}${h.cnt<h.n?" · incomplet":""}${h.fine?" · pénalités "+fmt(h.fine):""}</div></div><b>${fmt(h.amt)}</b></div>`).join(""):`<span class="sub">Aucun tour clôturé pour l’instant.</span>`)+`</div>`;
+}
+
+function secMenu(){
+  const th={auto:"automatique",light:"claire",dark:"sombre"}[A.theme];
+  const L=[["app","🎨","Apparence","Thème : "+th],["par","⚙️","Paramètres de la tontine","Nom, cotisation, pénalités, fréquence"],["don","🗂️","Données","Remise à zéro et suppression"],["cpt","👤","Mon compte",cur().name+" · "+(isSuper()?"Super administrateur":"Administrateur")],...(isSuper()?[["usr","🔐","Gestion des comptes",A.users.length+" utilisateur"+(A.users.length>1?"s":"")]]:[])];
+  return L.map(s=>`<div class="card" onclick="setSec='${s[0]}';editU=confU=null;render();scrollTo(0,0)" style="cursor:pointer"><div class="row" style="border:0;padding:0"><div class="av">${s[1]}</div><div class="grow"><b>${s[2]}</b><div class="sub">${s[3]}</div></div><span class="sub" style="font-size:22px">›</span></div></div>`).join("");
+}
+function reglages(){
+  if(!setSec)return secMenu();
+  const bk=`<button class="del" style="margin-bottom:8px" onclick="setSec=null;confirmReset=confirmZero=false;render()">← Réglages</button>`;
+  if(setSec==="cpt")return bk+compte();
+  if(setSec==="usr"&&isSuper())return bk+users();
+  const d=document.createElement("div");d.innerHTML=reglagesFull();
+  const c=d.children[["app","par","don"].indexOf(setSec)];
+  return`<button class="del" style="margin-bottom:8px" onclick="setSec=null;confirmReset=confirmZero=false;render()">← Réglages</button>`+(c?c.outerHTML:"");
+}
+function reglagesFull(){
+  return`<div class="card"><h2>Apparence</h2><div class="add">${[["auto","Automatique"],["light","Clair"],["dark","Sombre"]].map(t=>`<button style="flex:1;padding:11px 6px" class="${A.theme===t[0]?"":"sec"}" onclick="setTheme('${t[0]}')">${t[1]}</button>`).join("")}</div></div><div class="card"><h2>Paramètres de la tontine</h2>
+  <label>Nom de la tontine</label><input value="${esc(S.name)}" id="sn" placeholder="Ex. : Tontine des amis">
+  <label>Montant de la cotisation par membre</label><input type="number" min="0" value="${S.amount}" id="sa" placeholder="Ex. : 10000">
+  <label>Devise</label><input value="${esc(S.cur)}" id="sc" placeholder="Ex. : FCFA">
+  <label>Pénalité de retard par membre</label><input type="number" min="0" value="${S.penalty}" id="sp" placeholder="Ex. : 500"><label>Pénalité supplémentaire par jour de retard</label><input type="number" min="0" value="${S.perDay}" id="sd" placeholder="Ex. : 100"><label>Fréquence</label><select id="sf">${["hebdomadaire","mensuelle","trimestrielle"].map(f=>`<option ${S.freq===f?"selected":""}>${f}</option>`).join("")}</select><button style="margin-top:14px" onclick="saveSettings()">Enregistrer les modifications</button></div>
+  <div class="card"><h2>Données</h2><p class="sub">Les données restent sur cet appareil (hors connexion).</p>
+  ${confirmReset?`<div class="warn">Supprimer cette tontine et toutes ses données ?</div><button class="del" style="width:100%;border:1px solid var(--wa)" onclick="reset()">Oui, supprimer</button>`:confirmZero?`<div class="warn">Remettre à zéro : l’historique, les tours, les paiements et les pénalités seront effacés. Les membres et les paramètres sont conservés.</div><div class="add"><button class="del" style="flex:1;border:1px solid var(--wa)" onclick="zero()">Oui, remettre à zéro</button><button class="sec" style="flex:1" onclick="confirmZero=false;render()">Annuler</button></div>`:`<div class="add">${isSuper()?`<button class="sec" style="flex:1" onclick="confirmZero=true;render()">Remettre à zéro</button>`:""}${isSuper()?`<button class="sec" style="flex:1" onclick="confirmReset=true;render()">Supprimer cette tontine</button>`:""}</div>${isSuper()?"":`<div class="sub" style="margin-top:8px">Seul le Super administrateur peut remettre à zéro ou supprimer une tontine.</div>`}`}</div>`;
+}
+function set(k,v){S[k]=v;save();render()}
+function saveSettings(){
+  S.name=$("sn").value.trim()||S.name;S.amount=Math.max(0,+$("sa").value||0);S.cur=$("sc").value.trim()||S.cur;
+  S.penalty=Math.max(0,+$("sp").value||0);S.perDay=Math.max(0,+$("sd").value||0);S.freq=$("sf").value;
+  save();render();toast("✓ Modifications enregistrées");
+}
+let toastT=null;
+function toast(m){let t=$("toast");if(!t){t=document.createElement("div");t.id="toast";t.setAttribute("role","status");document.body.appendChild(t)}t.textContent=m;t.className="show";clearTimeout(toastT);toastT=setTimeout(()=>{t.className=""},3000)}
+function setTheme(t){A.theme=t;applyTheme();save();render();toast("Apparence : "+({auto:"automatique",light:"claire",dark:"sombre"}[t]))}
+function zero(){if(!isSuper()){toast("Seul le Super administrateur peut remettre à zéro une tontine");return}S.cycle=1;S.done=[];S.cur_b=null;S.paid={};S.late={};S.paidAt={};S.due=null;S.hist=[];S.fines=0;confirmZero=false;save();render();toast("✓ Tontine remise à zéro")}
+function reset(){if(!isSuper()){toast("Seul le Super administrateur peut supprimer une tontine");return}A.list=A.list.filter(t=>t.id!==S.id);A.active=null;S=null;confirmReset=false;save();render();toast("Tontine supprimée")}
+function themeCard(){return`<div class="card"><h2>Apparence</h2><div class="add">${[["auto","Automatique"],["light","Clair"],["dark","Sombre"]].map(t=>`<button style="flex:1;padding:11px 6px" class="${A.theme===t[0]?"":"sec"}" onclick="setTheme('${t[0]}')">${t[1]}</button>`).join("")}</div></div>`}
+function home(){
+  $("nav").innerHTML="";const L=A.list;
+  $("app").innerHTML=`<h1>Mes tontines</h1><div class="sub">${L.length} tontine${L.length>1?"s":""} · 👤 ${esc(cur().name)}</div>`+
+  (L.length?L.map(t=>{const n=t.members.length;return`<div class="card" onclick="openT(${t.id})" style="cursor:pointer"><div class="row" style="border:0;padding:0"><div class="av">${esc((t.name[0]||"T").toUpperCase())}</div><div class="grow"><b>${esc(t.name)}</b><div class="sub">${n} membre${n>1?"s":""} · ${Number(t.amount).toLocaleString("fr-FR")} ${esc(t.cur)} · ${esc(t.freq)}</div></div><span class="tag">Cycle ${t.cycle}</span></div></div>`}).join(""):`<div class="card sub">Aucune tontine pour l’instant. Créez la première.</div>`)+
+  `<div class="card"><h2>Nouvelle tontine</h2><div class="add"><input id="tn" placeholder="Nom de la tontine (ex. : Tontine des amis)" maxlength="40"><button onclick="createT()">+</button></div></div>`+themeCard();
+}
+function openT(id){S=A.list.find(t=>t.id===id);A.active=id;tab="tour";setSec=null;confirmClose=confirmReset=confirmZero=false;save();render();scrollTo(0,0)}
+function createT(){const t=newT($("tn").value.trim());A.list.push(t);S=t;A.active=t.id;tab="membres";save();render();scrollTo(0,0);toast("✓ Tontine créée")}
+let chat={unsub:null,code:null,msgs:[],db:null},rec=null;
+const chatPath=()=>CLOUD?"espaces/"+A.esp+"/chat"+S.id:"groups/"+S.chatCode+"/messages";
+const rd=f=>new Promise(ok=>{const r=new FileReader();r.onload=()=>ok(r.result);r.onerror=()=>ok(null);r.readAsDataURL(f)});
+function shrink(f){return rd(f).then(u=>new Promise(ok=>{const im=new Image();im.onerror=()=>ok(null);im.onload=()=>{let s=Math.min(1,900/Math.max(im.width,im.height));for(let k=0;k<6;k++){const c=document.createElement("canvas");c.width=Math.max(1,im.width*s|0);c.height=Math.max(1,im.height*s|0);c.getContext("2d").drawImage(im,0,0,c.width,c.height);for(const q of[.7,.5,.35]){const d=c.toDataURL("image/jpeg",q);if(d.length<=200000)return ok(d)}s*=.75}ok(null)};im.src=u}))}
+function chatView(){
+  if(!CLOUD&&!S.chatCode)return waCard()+`<div class="card"><h2>Messagerie du groupe</h2><p class="sub">Pour discuter avec les autres membres, tous doivent entrer le même code de groupe.</p><label>Code du groupe</label><input id="cc" placeholder="Ex. : amis2026" maxlength="24" autocapitalize="none" autocomplete="off"><button style="margin-top:12px" onclick="joinChat()">Rejoindre le groupe</button><button class="sec" style="margin-top:8px" onclick="$('cc').value=Math.random().toString(36).slice(2,8)">Générer un code</button></div>`;
+  return waCard()+`<div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px"><span class="sub">Groupe : <b>${esc(CLOUD?S.name:S.chatCode)}</b></span>${CLOUD?"":`<button class="del" onclick="leaveChat()">Quitter</button>`}</div><div id="chatstat" class="sub"></div>
+  <div class="card" id="chatlist" style="height:48vh;overflow-y:auto;padding:10px"></div>
+  <div class="card" style="padding:10px"><input id="cm" placeholder="Écrire un message…" onkeydown="if(event.key==='Enter')sendTxt()"><div class="add" style="margin-top:8px"><button class="sec" style="flex:1;padding:11px 4px" onclick="$('cph').click()">📷 Photo</button><button class="sec" style="flex:1;padding:11px 4px" onclick="$('cf').click()">📎 Fichier</button><button class="sec" style="flex:1;padding:11px 4px" id="cr" onclick="recAudio()">🎤 Audio</button></div><button style="margin-top:8px" onclick="sendTxt()">Envoyer</button><input id="cph" type="file" accept="image/*" style="display:none" onchange="sendFile(this)"><input id="cf" type="file" style="display:none" onchange="sendFile(this)"></div>`;
+}
+function paintChat(){
+  const el=$("chatlist");if(!el)return;const me=cur()?cur().name:"";
+  el.innerHTML=chat.msgs.length?chat.msgs.map((m,i)=>{
+    const mine=m.from===me,dt=new Date(m.ts||0).toLocaleString("fr-FR",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"});
+    let c="";const d=String(m.data||"");
+    if(m.type==="image"&&d.startsWith("data:image/"))c=`<img src="${esc(d)}" alt="Photo" style="max-width:100%;border-radius:8px;display:block">`;
+    else if(m.type==="audio"&&d.startsWith("data:audio/"))c=`<audio controls src="${esc(d)}" style="max-width:100%"></audio>`;
+    else if(m.type==="file")c=`📎 ${esc(m.name||"fichier")} <span class="sub">(${Math.max(1,Math.round((m.size||0)/1024))} Ko)</span>${DL?`<br><button class="sec" style="margin-top:6px;padding:6px 10px" onclick="dlFile(${i})">Enregistrer</button>`:""}`;
+    else c=esc(m.text||"").replace(/\n/g,"<br>");
+    return`<div style="display:flex;flex-direction:column;align-items:${mine?"flex-end":"flex-start"};margin:8px 0"><div class="sub">${esc(m.from||"?")} · ${dt}</div><div style="max-width:85%;padding:8px 10px;border-radius:12px;background:${mine?"var(--ac2)":"var(--bg)"};border:1px solid var(--bd);word-break:break-word">${c}</div></div>`}).join(""):`<div class="sub">Aucun message. Écrivez le premier !</div>`;
+  el.scrollTop=el.scrollHeight;
+}
+async function initChat(){
+  paintChat();
+  const cc=CLOUD?"cloud":S.chatCode;if(!cc||(chat.code===cc&&chat.unsub))return;
+  stopChat();
+  const st=$("chatstat");if(st)st.textContent="Connexion…";
+  if(CLOUD){try{await cloudInit();chat.db=cloud.db}catch(e){chat.db=null}}else{try{chat.db=chat.db||await claude.use("db")}catch(e){chat.db=null}}
+  const s2=$("chatstat");
+  if(!chat.db){if(s2)s2.textContent="Messagerie indisponible ici : ouvrez le lien depuis un compte Claude connecté.";return}
+  if(s2)s2.textContent="";
+  chat.code=cc;chat.msgs=[];
+  try{chat.unsub=chat.db.collection(chatPath()).orderBy("ts","asc").limit(300).onSnapshot(s=>{chat.msgs=s.docs.map(d=>Object.assign({id:d.id},d.data()));paintChat()},()=>{const x=$("chatstat");if(x)x.textContent="Connexion perdue. Réessayez dans un instant."})}catch(e){}
+}
+function stopChat(){if(chat.unsub){try{chat.unsub()}catch(e){}}chat.unsub=null;chat.code=null;chat.msgs=[]}
+let waEdit=false;
+function waCard(){
+  if(S.wa&&!waEdit)return`<div class="card"><h2>Groupe WhatsApp</h2><a href="${esc(S.wa)}" target="_blank" rel="noopener noreferrer" style="display:block;text-align:center;text-decoration:none;background:#25d366;color:#06330f;font-weight:700;padding:12px;border-radius:10px;box-shadow:var(--sh)">💬 Ouvrir le groupe WhatsApp</a><div class="sub" style="margin-top:8px;word-break:break-all">${esc(S.wa)}</div><div class="add" style="margin-top:8px"><button class="del" onclick="waEdit=true;render()">Modifier le lien</button><button class="del" onclick="delWa()">Retirer</button></div></div>`;
+  return`<div class="card"><h2>Groupe WhatsApp</h2><p class="sub">Collez le lien d’invitation du groupe WhatsApp de la tontine : les membres le rejoignent en un appui.</p><input id="wl" value="${esc(S.wa||"")}" placeholder="https://chat.whatsapp.com/…" autocapitalize="none" autocomplete="off"><div class="add" style="margin-top:8px"><button style="flex:1" onclick="saveWa()">Enregistrer le lien</button>${S.wa?`<button class="sec" style="flex:1" onclick="waEdit=false;render()">Annuler</button>`:""}</div></div>`;
+}
+function saveWa(){
+  const v=$("wl").value.trim();
+  if(!/^https:\/\/(chat\.whatsapp\.com|wa\.me|whatsapp\.com)\//i.test(v)){toast("Lien WhatsApp invalide (il commence par https://chat.whatsapp.com/)");return}
+  S.wa=v;waEdit=false;save();render();toast("✓ Lien WhatsApp enregistré");
+}
+function delWa(){delete S.wa;waEdit=false;save();render();toast("Lien WhatsApp retiré")}
+function joinChat(){const c=($("cc").value||"").toLowerCase().replace(/[^a-z0-9-]/g,"").slice(0,24);if(c.length<4){toast("Le code doit avoir 4 caractères minimum (lettres et chiffres)");return}S.chatCode=c;save();render();toast("✓ Groupe rejoint")}
+function leaveChat(){stopChat();delete S.chatCode;save();render();toast("Vous avez quitté le groupe")}
+async function post(o){
+  if(!chat.db){toast("Messagerie indisponible");return false}
+  try{await chat.db.collection(chatPath()).add(Object.assign({ts:Date.now(),from:cur().name},o));return true}
+  catch(e){toast(e&&e.code==="not_granted"?"Envoi non autorisé pour ce compte":"Envoi impossible, réessayez");return false}
+}
+async function sendTxt(){const i=$("cm"),t=i.value.trim();if(!t)return;i.value="";if(!await post({type:"text",text:t.slice(0,2000)}))i.value=t}
+async function sendFile(el){
+  const f=el.files[0];el.value="";if(!f)return;
+  if(f.type.startsWith("image/")){const d=await shrink(f);if(!d){toast("Image illisible");return}if(await post({type:"image",data:d,name:f.name}))toast("✓ Photo envoyée");return}
+  if(f.size>160000){toast("Fichier trop lourd (160 Ko maximum)");return}
+  const d=await rd(f);if(!d){toast("Lecture impossible");return}
+  if(await post({type:f.type.startsWith("audio/")?"audio":"file",data:d,name:f.name,size:f.size}))toast("✓ Fichier envoyé");
+}
+async function recAudio(){
+  const b=$("cr");if(rec){rec.stop();return}
+  try{
+    const st=await navigator.mediaDevices.getUserMedia({audio:true}),mr=new MediaRecorder(st,{audioBitsPerSecond:24000}),ch=[];rec=mr;
+    mr.ondataavailable=e=>ch.push(e.data);
+    mr.onstop=async()=>{st.getTracks().forEach(t=>t.stop());rec=null;const x=$("cr");if(x)x.textContent="🎤 Audio";const bl=new Blob(ch,{type:mr.mimeType||"audio/webm"});if(bl.size>160000){toast("Audio trop long (20 secondes maximum)");return}const d=await rd(bl);if(d&&await post({type:"audio",data:d,name:"audio"}))toast("✓ Audio envoyé")};
+    mr.start();if(b)b.textContent="⏹ Envoyer";setTimeout(()=>{if(rec===mr)mr.stop()},20000);
+  }catch(e){toast("Micro indisponible ou refusé")}
+}
+async function dlFile(i){
+  const m=chat.msgs[i];if(!m||!DL)return;
+  try{const s=atob(String(m.data||"").split(",")[1]||""),u=new Uint8Array(s.length);for(let k=0;k<s.length;k++)u[k]=s.charCodeAt(k);await DL.save({filename:m.name||"fichier",data:u});toast("✓ Fichier enregistré")}catch(e){toast("Enregistrement impossible")}
+}
+function back(){if(drawing)return;pv=null;S=null;A.active=null;save();render();scrollTo(0,0)}
+
+const cur=()=>A.users.find(u=>u.id===A.session)||null;
+const isSuper=()=>!!cur()&&cur().role==="super";
+let editU=null,confU=null;
+async function hp(p){try{const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode("tn:"+p));return Array.from(new Uint8Array(b)).map(x=>x.toString(16).padStart(2,"0")).join("")}catch(e){return"p:"+p}}
+const okName=(n,id)=>!A.users.some(u=>u.id!==id&&u.name.toLowerCase()===n.toLowerCase());
+function chk(n,p,needP){
+  if(n.length<3){toast("Le nom d’utilisateur doit avoir 3 caractères minimum");return false}
+  if(needP&&p.length<4||!needP&&p&&p.length<4){toast("Le mot de passe doit avoir 4 caractères minimum");return false}
+  return true;
+}
+function auth(){
+  if(CLOUD&&!A.esp){espView();return}
+  $("nav").innerHTML="";const first=!A.users.length;
+  $("app").innerHTML=`<h1>${first?"Créer le compte Super administrateur":"Connexion"}</h1><div class="sub">${first?"C’est le compte principal : il gère les autres comptes.":"Entrez votre nom d’utilisateur et votre mot de passe."}</div>
+  <div class="card"><label style="margin-top:0">Nom d’utilisateur</label><input id="au" placeholder="Ex. : awa" maxlength="30" autocomplete="username" autocapitalize="none">
+  <label>Mot de passe</label><input id="ap" type="password" placeholder="${first?"4 caractères minimum":"Votre mot de passe"}" autocomplete="${first?"new-password":"current-password"}" ${first?"":`onkeydown="if(event.key==='Enter')login()"`}>
+  ${first?`<label>Confirmer le mot de passe</label><input id="ap2" type="password" placeholder="Retapez le mot de passe" autocomplete="new-password">`:""}
+  <button style="margin-top:14px" onclick="${first?"createSuper()":"login()"}">${first?"Créer mon compte":"Se connecter"}</button></div>`;
+}
+async function createSuper(){
+  const n=$("au").value.trim(),p=$("ap").value;
+  if(!chk(n,p,true))return;
+  if(p!==$("ap2").value){toast("Les deux mots de passe sont différents");return}
+  const u={id:Date.now(),name:n,pass:await hp(p),role:"super"};A.users.push(u);A.session=u.id;save();render();toast("✓ Compte créé");
+}
+async function login(){
+  const n=$("au").value.trim(),p=$("ap").value,u=A.users.find(x=>x.name.toLowerCase()===n.toLowerCase());
+  if(!u||u.pass!==await hp(p)){toast("Nom d’utilisateur ou mot de passe incorrect");return}
+  A.session=u.id;save();render();toast("✓ Bienvenue "+u.name);
+}
+function logout(){A.session=null;S=null;A.active=null;setSec=null;save();render();toast("Vous êtes déconnecté")}
+function compte(){
+  const u=cur();
+  return`<div class="card"><h2>Mon compte</h2><div class="sub">Connecté en tant que <b>${esc(u.name)}</b> · ${isSuper()?"Super administrateur":"Administrateur"}</div>${CLOUD&&A.esp&&isSuper()?`<div class="sub" style="margin-top:6px">Code de l’espace (à donner aux administrateurs) : <b style="word-break:break-all">${esc(A.esp)}</b></div>`:""}
+  <label>Nom d’utilisateur</label><input id="cn" value="${esc(u.name)}" maxlength="30" autocomplete="off">
+  <label>Mot de passe actuel (obligatoire pour modifier)</label><input id="co" type="password" placeholder="Mot de passe actuel" autocomplete="current-password">
+  <label>Nouveau mot de passe</label><input id="cp" type="password" placeholder="Laisser vide pour ne pas le changer" autocomplete="new-password">
+  <button style="margin-top:14px" onclick="saveMe()">Enregistrer</button></div>
+  <button class="sec" onclick="logout()">Se déconnecter</button>`;
+}
+async function saveMe(){
+  const u=cur(),n=$("cn").value.trim(),np=$("cp").value;
+  if(u.pass!==await hp($("co").value)){toast("Mot de passe actuel incorrect");return}
+  if(!chk(n,np,false))return;
+  if(!okName(n,u.id)){toast("Ce nom d’utilisateur existe déjà");return}
+  u.name=n;if(np)u.pass=await hp(np);save();render();toast("✓ Compte mis à jour");
+}
+function sortedU(){
+  const a=A.users.slice(),k=A.usort||"old",c=(x,y)=>x.name.localeCompare(y.name,"fr",{sensitivity:"base"});
+  if(k==="az")a.sort(c);else if(k==="za")a.sort((x,y)=>c(y,x));else if(k==="new")a.reverse();
+  return a;
+}
+function setUSort(v){A.usort=v;save();render()}
+function users(){
+  const rows=sortedU().map(u=>{
+    if(editU===u.id)return`<div class="row"><div class="grow"><input id="eu" value="${esc(u.name)}" maxlength="30" autocomplete="off"><input id="ep2" type="password" placeholder="Nouveau mot de passe (vide = inchangé)" style="margin-top:6px" autocomplete="new-password"><div class="add" style="margin-top:6px"><button style="flex:1" onclick="saveU(${u.id})">Enregistrer</button><button class="sec" style="flex:1" onclick="editU=null;render()">Annuler</button></div></div></div>`;
+    if(confU===u.id)return`<div class="row"><div class="grow"><div class="warn">Retirer ${esc(u.name)} ?</div><div class="add"><button class="del" style="flex:1;border:1px solid var(--wa)" onclick="delU(${u.id})">Oui, retirer</button><button class="sec" style="flex:1" onclick="confU=null;render()">Annuler</button></div></div></div>`;
+    return`<div class="row"><div class="av">${esc(u.name[0].toUpperCase())}</div><div class="grow">${esc(u.name)} <span class="tag">${u.role==="super"?"Super admin":"Admin"}</span></div><button class="del" onclick="editU=${u.id};confU=null;render()">Modifier</button>${u.role==="super"?"":`<button class="del" onclick="confU=${u.id};editU=null;render()">Retirer</button>`}</div>`;
+  }).join("");
+  return`<div class="card"><h2>Ajouter un administrateur</h2><input id="nu" placeholder="Nom d’utilisateur (ex. : awa)" maxlength="30" autocomplete="off"><input id="np" type="password" placeholder="Mot de passe (4 caractères minimum)" style="margin-top:8px" autocomplete="new-password"><button style="margin-top:8px" onclick="addU()">Ajouter</button></div>
+  <div class="card"><h2>Comptes (${A.users.length})</h2>${A.users.length>1?`<label style="margin:0 0 4px">Trier par</label><select onchange="setUSort(this.value)" style="margin-bottom:6px">${[["old","Plus ancien d’abord"],["new","Plus récent d’abord"],["az","Alphabétique A → Z"],["za","Alphabétique Z → A"]].map(o=>`<option value="${o[0]}" ${(A.usort||"old")===o[0]?"selected":""}>${o[1]}</option>`).join("")}</select>`:""}${rows}</div>`;
+}
+async function addU(){
+  if(!isSuper())return;const n=$("nu").value.trim(),p=$("np").value;
+  if(!chk(n,p,true))return;
+  if(!okName(n,0)){toast("Ce nom d’utilisateur existe déjà");return}
+  A.users.push({id:Date.now(),name:n,pass:await hp(p),role:"admin"});save();render();toast("✓ Administrateur ajouté");
+}
+async function saveU(id){
+  if(!isSuper())return;const u=A.users.find(x=>x.id===id),n=$("eu").value.trim(),p=$("ep2").value;
+  if(!u||!chk(n,p,false))return;
+  if(!okName(n,id)){toast("Ce nom d’utilisateur existe déjà");return}
+  u.name=n;if(p)u.pass=await hp(p);editU=null;save();render();toast("✓ Compte modifié");
+}
+function delU(id){
+  const u=A.users.find(x=>x.id===id);if(!isSuper()||!u||u.role==="super")return;
+  A.users=A.users.filter(x=>x.id!==id);confU=null;save();render();toast("✓ Compte retiré");
+}
+render();
+if(CLOUD){cloudInit().then(()=>{if(A.esp)startSync()}).catch(()=>toast("Serveur injoignable : mode hors connexion"))}
+</script></body></html>
