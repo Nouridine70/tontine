@@ -53,6 +53,8 @@ nav a b{display:block;font-size:20px}nav a.on{color:var(--ac);font-weight:700}
 .add{display:flex;gap:8px}.add button{width:auto}
 #toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom,0px));transform:translate(-50%,12px);background:var(--tx);color:var(--bg);padding:12px 18px;border-radius:12px;box-shadow:var(--shh);font-weight:600;opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;z-index:50;max-width:90vw;text-align:center}
 #toast.show{opacity:1;transform:translate(-50%,0)}
+.pw{position:relative;display:block}.pw input{padding-right:48px}
+button.eye,button.eye:hover,button.eye:active{position:absolute;right:4px;top:50%;transform:translateY(-50%)!important;width:auto;padding:6px 10px;background:transparent;color:var(--tx);border:0;box-shadow:none!important;filter:none;font-size:18px;line-height:1}
 .pv{background:#fff;color:#111;border-radius:12px;padding:16px;margin:12px 0;overflow-x:auto}.pv .s{color:#555;margin:2px 0 14px}.pv table{width:100%;border-collapse:collapse;margin-top:10px}.pv th,.pv td{border:1px solid #888;padding:6px 8px;text-align:left;font-size:14px}.pv th{background:#eee}
 .pv .sig{display:flex;justify-content:space-between;align-items:flex-end;gap:24px;margin-top:40px;break-inside:avoid}.pv .sig .l{flex:1}.pv .sig .r{width:50%}.pv .sig .sp{height:90px;border:1px solid #888;margin:6px 0}
 @media print{.noprint{display:none!important}.pv{padding:0;margin:0;border-radius:0}}
@@ -154,7 +156,7 @@ function render(){
   const T=[["tour","🎯","Tour"],["membres","👥","Membres"],["chat","💬","Messages"],["histo","📜","Historique"],["reglages","⚙️","Réglages"]];
   $("nav").innerHTML=T.map(t=>`<a class="${tab===t[0]?"on":""}" onclick="go('${t[0]}')"><b>${t[1]}</b>${t[2]}</a>`).join("");
 }
-function go(t){pv=null;tab=t;editId=null;setSec=null;confirmClose=confirmReset=confirmZero=false;render();scrollTo(0,0)}
+function go(t){pv=null;confClr=false;tab=t;editId=null;setSec=null;confirmClose=confirmReset=confirmZero=false;render();scrollTo(0,0)}
 
 function tour(n,pot){
   if(n<2)return`<div class="card">Ajoutez au moins 2 membres dans l’onglet <b>Membres</b> pour démarrer la tontine.</div>`;
@@ -168,7 +170,7 @@ function tour(n,pot){
   h+=`<div class="card ben"><span class="sub">Bénéficiaire du tour</span><b>${esc(b.name)}</b></div>
   <div class="card"><label style="margin:0 0 4px">Date limite de cotisation</label><input type="date" value="${S.due||""}" onchange="setDue(this.value)"><div class="sub" style="margin-top:6px">Après cette date, le retard est calculé automatiquement.</div></div>
   <div class="card"><h2>Cotisations reçues : ${cnt}/${n}</h2>${totalFine()?`<div class="sub">Pénalités à encaisser : ${fmt(totalFine())}</div>`:""}<div class="bar"><i style="width:${cnt/n*100}%"></i></div>`;
-  h+=S.members.map(m=>`<label class="row" style="margin:0;color:inherit;font-size:16px"><input type="checkbox" ${S.paid[m.id]?"checked":""} onchange="pay(${m.id},this.checked)"><span class="grow">${esc(m.name)}${S.paid[m.id]?' <span class="tag">✓ payé</span>':""}${m.phone?`<br><a class="sub" href="tel:${esc(m.phone)}" style="color:var(--mu)">${esc(m.phone)}</a>`:""}</span>${m.id===S.cur_b?'<span class="tag">bénéficiaire</span>':""}<button class="del" onclick="late(${m.id})">${lateOf(m).late?"⏰ "+fmt(fineOf(m))+(lateOf(m).days?" · "+lateOf(m).days+" j":""):"Retard ?"}</button></label>`).join("")+`</div>`;
+  h+=S.members.map(m=>`<label class="row" style="margin:0;color:inherit;font-size:16px"><input type="checkbox" ${S.paid[m.id]?"checked":""} onchange="pay(${m.id},this.checked)"><span class="grow">${esc(m.name)}${S.paid[m.id]?' <span class="tag">✓ payé</span>':""}${m.phone?`<br><a class="sub" href="tel:${esc(m.phone)}" style="color:var(--mu)">${esc(m.phone)}</a>`:""}<div style="margin-top:6px">${S.paid[m.id]?`<button class="del" onclick="showPrint('recu',${m.id})">🧾 Reçu</button>`:`<button class="del" onclick="remind(${m.id})">💬 Rappel</button>`}</div></span>${m.id===S.cur_b?'<span class="tag">bénéficiaire</span>':""}<button class="del" onclick="late(${m.id})">${lateOf(m).late?"⏰ "+fmt(fineOf(m))+(lateOf(m).days?" · "+lateOf(m).days+" j":""):"Retard ?"}</button></label>`).join("")+`</div>`;
   if(confirmClose)h+=`<div class="warn">Il manque ${n-cnt} cotisation${n-cnt>1?"s":""}. Clôturer quand même ?</div>`;
   return h+(1?`<button class="sec" style="margin-bottom:10px" onclick="showPrint('tour')">🖨️ Imprimer le suivi du tour</button>`:"")+`<button onclick="closeRound(${n},${cnt})">${confirmClose?"Oui, clôturer le tour":"Clôturer le tour"}</button>`;
 }
@@ -192,23 +194,28 @@ function pay(id,v){S.paid[id]=v;if(v)S.paidAt[id]=today();else delete S.paidAt[i
 let DL=null;
 if(!window.claude){DL={save:async({filename,data})=>{const b=new Blob([data],{type:"application/octet-stream"}),u=URL.createObjectURL(b),a=document.createElement("a");a.href=u;a.download=filename;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000)}}}
 try{window.claude&&claude.use("downloads").then(d=>{DL=d;if(S&&tab==="histo")render()}).catch(()=>{})}catch(e){}
-function printParts(k){
+function printParts(k,id){
   const d=new Date().toLocaleDateString("fr-FR"),fd=s=>s?s.split("-").reverse().join("/"):"—";
   const tb=(h,r)=>`<table><tr>${h.map(x=>`<th>${x}</th>`).join("")}</tr>${r.map(c=>`<tr>${c.map(x=>`<td>${esc(x)}</td>`).join("")}</tr>`).join("")}</table>`;
   let t="",b="";
   if(k==="membres"){t="Liste des membres";b=tb(["N°","Nom","Téléphone","Statut"],sortedM().map((m,i)=>[i+1,m.name,m.phone||"",S.done.includes(m.id)?"A déjà reçu":"Pas encore servi"]))}
   if(k==="histo"){t="Historique des tours";b=tb(["Cycle","Tour","Bénéficiaire","Date","Cotisations","Montant","Pénalités"],sortedH().map(h=>[h.cycle,h.round,h.name,h.date,h.cnt+"/"+h.n,fmt(h.amt),fmt(h.fine||0)]))+`<p><b>Total distribué :</b> ${fmt(S.hist.reduce((a,h)=>a+h.amt,0))} · <b>Caisse des pénalités :</b> ${fmt(S.fines)}</p>`}
   if(k==="tour"){const bn=mem(S.cur_b);if(!bn)return null;t="Suivi du tour en cours";b=`<p><b>Bénéficiaire :</b> ${esc(bn.name)} · <b>Date limite :</b> ${fd(S.due)} · <b>Cagnotte :</b> ${fmt(S.amount*S.members.length)}</p>`+tb(["Nom","Téléphone","Payé","Date de paiement","Pénalité"],S.members.map(m=>[m.name,m.phone||"",S.paid[m.id]?"Oui":"Non",S.paidAt[m.id]?fd(S.paidAt[m.id]):"",fmt(fineOf(m))]))}
+  if(k==="recu"){
+    const m=mem(id);if(!m||!S.paid[id])return null;
+    const f=fineOf(m),i=S.members.findIndex(x=>x.id===id)+1;t="Reçu de cotisation";
+    b=`<table><tr><th>N° du reçu</th><td>${S.cycle}-${S.done.length+1}-${i}</td></tr><tr><th>Reçu de</th><td>${esc(m.name)}${m.phone?" · "+esc(m.phone):""}</td></tr><tr><th>Tontine</th><td>${esc(S.name)} (${esc(S.freq)})</td></tr><tr><th>Cycle / tour</th><td>Cycle ${S.cycle} · tour ${S.done.length+1}</td></tr><tr><th>Montant de la cotisation</th><td><b>${fmt(S.amount)}</b></td></tr><tr><th>Date de paiement</th><td>${fd(S.paidAt[id])}</td></tr>${f?`<tr><th>Pénalité de retard</th><td>${fmt(f)}</td></tr>`:""}</table><p>Reçu par : ${esc(cur()?cur().name:"")}</p>`;
+  }
   return{t,b,d};
 }
 let pv=null;
-function showPrint(k){const p=printParts(k);if(!p){toast("Rien à imprimer pour le moment");return}pv={k,t:p.t,b:p.b,d:p.d};render();scrollTo(0,0)}
+function showPrint(k,id){const p=printParts(k,id);if(!p){toast("Rien à imprimer pour le moment");return}pv={k,id,t:p.t,b:p.b,d:p.d};render();scrollTo(0,0)}
 function printView(){
   $("nav").innerHTML="";
-  $("app").innerHTML=`<div class="noprint"><button class="del" style="margin-bottom:8px" onclick="pv=null;render()">← Retour</button><div class="card"><h2>Aperçu avant impression</h2><p class="sub">Pour imprimer ou enregistrer en PDF : appuyez sur le menu ⋮ de Chrome, puis <b>Partager</b> → <b>Imprimer</b> (sur ordinateur : Ctrl + P).</p><button onclick="try{window.print()}catch(e){}toast('Si rien ne s’ouvre, utilisez le menu ⋮ du navigateur → Partager → Imprimer')">🖨️ Imprimer</button>${DL?`<button class="sec" style="margin-top:8px" onclick="printDoc(pv.k)">Télécharger le fichier imprimable</button>`:""}</div></div><div class="pv"><h1>${esc(S.name)}</h1><div class="s">${pv.t} · ${pv.d} · cotisation ${fmt(S.amount)} (${esc(S.freq)})</div>${pv.b}<div class="sig"><div class="l">Fait le ${pv.d}</div><div class="r"><b>Signature du responsable</b><div class="sp"></div>Nom : ______________________</div></div></div>`;
+  $("app").innerHTML=`<div class="noprint"><button class="del" style="margin-bottom:8px" onclick="pv=null;render()">← Retour</button><div class="card"><h2>Aperçu avant impression</h2><p class="sub">Pour imprimer ou enregistrer en PDF : appuyez sur le menu ⋮ de Chrome, puis <b>Partager</b> → <b>Imprimer</b> (sur ordinateur : Ctrl + P).</p><button onclick="try{window.print()}catch(e){}toast('Si rien ne s’ouvre, utilisez le menu ⋮ du navigateur → Partager → Imprimer')">🖨️ Imprimer</button>${DL?`<button class="sec" style="margin-top:8px" onclick="printDoc(pv.k,pv.id)">Télécharger le fichier imprimable</button>`:""}</div></div><div class="pv"><h1>${esc(S.name)}</h1><div class="s">${pv.t} · ${pv.d} · cotisation ${fmt(S.amount)} (${esc(S.freq)})</div>${pv.b}<div class="sig"><div class="l">Fait le ${pv.d}</div><div class="r"><b>Signature du responsable</b><div class="sp"></div>Nom : ______________________</div></div></div>`;
 }
-async function printDoc(k){
-  const p=printParts(k);if(!p||!DL)return;const{t,b,d}=p;
+async function printDoc(k,id){
+  const p=printParts(k,id);if(!p||!DL)return;const{t,b,d}=p;
   const html=`<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><title>${esc(S.name)} – ${t}</title><style>body{font:14px/1.5 system-ui,Arial,sans-serif;color:#111;margin:24px}h1{font-size:22px;margin:0}.s{color:#555;margin:2px 0 14px}table{width:100%;border-collapse:collapse;margin-top:10px}th,td{border:1px solid #888;padding:6px 8px;text-align:left}th{background:#eee}.sig{display:flex;justify-content:space-between;align-items:flex-end;gap:24px;margin-top:40px;break-inside:avoid}.sig .l{flex:1}.sig .r{width:50%}.sig .sp{height:90px;border:1px solid #888;margin:6px 0}</style></head><body><h1>${esc(S.name)}</h1><div class="s">${t} · ${d} · cotisation ${fmt(S.amount)} (${esc(S.freq)})</div>${b}<div class="sig"><div class="l">Fait le ${d}</div><div class="r"><b>Signature du responsable</b><div class="sp"></div>Nom : ______________________</div></div><script>window.onload=function(){setTimeout(function(){window.print()},300)}<\/script></body></html>`;
   try{await DL.save({filename:(S.name.replace(/[^\w\- ]+/g,"").trim()||"tontine")+" - "+k+".html",data:html});toast("✓ Fichier prêt : ouvrez-le pour imprimer")}catch(e){}
 }
@@ -235,6 +242,18 @@ function membres(){
 function addM(){const v=$("mn").value.trim();if(!v){toast("Entrez d’abord un nom");return}S.members.push({id:Date.now(),name:v,phone:$("mp").value.trim()});save();render();$("mn").focus();toast("✓ Membre ajouté")}
 let editId=null;
 const CP=!!(navigator.contacts&&navigator.contacts.select);
+function addEyes(){
+  document.querySelectorAll('#app input[type=password]:not([data-eye])').forEach(i=>{
+    i.setAttribute("data-eye","1");
+    const w=document.createElement("span");w.className="pw";
+    if(i.style.marginTop){w.style.marginTop=i.style.marginTop;i.style.marginTop=""}
+    i.parentNode.insertBefore(w,i);w.appendChild(i);
+    const b=document.createElement("button");b.type="button";b.className="eye";b.textContent="👁";b.setAttribute("aria-label","Afficher le mot de passe");
+    b.onclick=()=>{const show=i.type==="password";i.type=show?"text":"password";b.textContent=show?"🙈":"👁";b.setAttribute("aria-label",show?"Cacher le mot de passe":"Afficher le mot de passe");i.focus()};
+    w.appendChild(b);
+  });
+}
+new MutationObserver(addEyes).observe($("app"),{childList:true,subtree:true});
 function parseVcf(t){
   return t.split(/BEGIN:VCARD/i).slice(1).map(c=>{
     let name="",tel="";
@@ -275,6 +294,20 @@ async function pickC(n,t){
     toast("✓ Numéro importé : "+tel);
   }catch(e){toast("Contacts : "+((e&&e.name)||"erreur")+(e&&e.message?" – "+e.message:""))}
 }
+function waNum(p){
+  let d=String(p||"").replace(/[^\d+]/g,"");if(!d)return"";
+  if(d[0]==="+")return d.slice(1);if(d.startsWith("00"))return d.slice(2);
+  const cc=String(S.cc||"").replace(/\D/g,"");if(!cc)return"";
+  if(S.zero==="strip")d=d.replace(/^0+/,"");
+  return cc+d;
+}
+function remind(id){
+  const m=mem(id);if(!m)return;const x=lateOf(m),f=fineOf(m);
+  const t=`Bonjour ${m.name}, rappel de cotisation pour la tontine « ${S.name} » : ${fmt(S.amount)} à payer${S.due?" avant le "+S.due.split("-").reverse().join("/"):""}${x.late?` (retard${x.days?" de "+x.days+" jour"+(x.days>1?"s":""):""}, pénalité ${fmt(f)})`:""}. Merci !`;
+  const n=waNum(m.phone);
+  window.open("https://wa.me/"+n+"?text="+encodeURIComponent(t),"_blank","noopener");
+  toast(n?"Ouverture de WhatsApp…":"Numéro non reconnu : choisissez le contact dans WhatsApp");
+}
 function sortedM(){
   const a=S.members.slice(),k=A.msort||"old",c=(x,y)=>x.name.localeCompare(y.name,"fr",{sensitivity:"base"});
   if(k==="az")a.sort(c);else if(k==="za")a.sort((x,y)=>c(y,x));else if(k==="new")a.reverse();
@@ -297,7 +330,7 @@ function histo(){
 
 function secMenu(){
   const th={auto:"automatique",light:"claire",dark:"sombre"}[A.theme];
-  const L=[["app","🎨","Apparence","Thème : "+th],["par","⚙️","Paramètres de la tontine","Nom, cotisation, pénalités, fréquence"],["don","🗂️","Données","Remise à zéro et suppression"],["cpt","👤","Mon compte",cur().name+" · "+(isSuper()?"Super administrateur":"Administrateur")],...(isSuper()?[["usr","🔐","Gestion des comptes",A.users.length+" utilisateur"+(A.users.length>1?"s":"")]]:[])];
+  const L=[["app","🎨","Apparence","Thème : "+th],["par","⚙️","Paramètres de la tontine","Nom, cotisation, pénalités, fréquence"],["don","🗂️","Données","Remise à zéro et suppression"],["cpt","👤","Mon compte",cur().name+" · "+(isSuper()?"Super administrateur":"Administrateur")],...(isSuper()?[["usr","🔐","Gestion des comptes",A.users.length+" utilisateur"+(A.users.length>1?"s":"")]]:[]),...(isSuper()?[["sav","💾","Sauvegarde","Enregistrer ou restaurer les données"]]:[])];
   return L.map(s=>`<div class="card" onclick="setSec='${s[0]}';editU=confU=null;render();scrollTo(0,0)" style="cursor:pointer"><div class="row" style="border:0;padding:0"><div class="av">${s[1]}</div><div class="grow"><b>${s[2]}</b><div class="sub">${s[3]}</div></div><span class="sub" style="font-size:22px">›</span></div></div>`).join("");
 }
 function reglages(){
@@ -305,6 +338,7 @@ function reglages(){
   const bk=`<button class="del" style="margin-bottom:8px" onclick="setSec=null;confirmReset=confirmZero=false;render()">← Réglages</button>`;
   if(setSec==="cpt")return bk+compte();
   if(setSec==="usr"&&isSuper())return bk+users();
+  if(setSec==="sav"&&isSuper())return bk+sauv();
   const d=document.createElement("div");d.innerHTML=reglagesFull();
   const c=d.children[["app","par","don"].indexOf(setSec)];
   return`<button class="del" style="margin-bottom:8px" onclick="setSec=null;confirmReset=confirmZero=false;render()">← Réglages</button>`+(c?c.outerHTML:"");
@@ -314,14 +348,14 @@ function reglagesFull(){
   <label>Nom de la tontine</label><input value="${esc(S.name)}" id="sn" placeholder="Ex. : Tontine des amis">
   <label>Montant de la cotisation par membre</label><input type="number" min="0" value="${S.amount}" id="sa" placeholder="Ex. : 10000">
   <label>Devise</label><input value="${esc(S.cur)}" id="sc" placeholder="Ex. : FCFA">
-  <label>Pénalité de retard par membre</label><input type="number" min="0" value="${S.penalty}" id="sp" placeholder="Ex. : 500"><label>Pénalité supplémentaire par jour de retard</label><input type="number" min="0" value="${S.perDay}" id="sd" placeholder="Ex. : 100"><label>Fréquence</label><select id="sf">${["hebdomadaire","mensuelle","trimestrielle"].map(f=>`<option ${S.freq===f?"selected":""}>${f}</option>`).join("")}</select><button style="margin-top:14px" onclick="saveSettings()">Enregistrer les modifications</button></div>
+  <label>Pénalité de retard par membre</label><input type="number" min="0" value="${S.penalty}" id="sp" placeholder="Ex. : 500"><label>Pénalité supplémentaire par jour de retard</label><input type="number" min="0" value="${S.perDay}" id="sd" placeholder="Ex. : 100"><label>Indicatif pays pour WhatsApp (ex. : 223)</label><input id="sk" inputmode="numeric" value="${esc(S.cc||"")}" placeholder="Ex. : 223"><label>Numéros locaux commençant par 0</label><select id="sz"><option value="keep" ${S.zero!=="strip"?"selected":""}>Garder le 0</option><option value="strip" ${S.zero==="strip"?"selected":""}>Retirer le 0</option></select><label>Fréquence</label><select id="sf">${["hebdomadaire","mensuelle","trimestrielle"].map(f=>`<option ${S.freq===f?"selected":""}>${f}</option>`).join("")}</select><button style="margin-top:14px" onclick="saveSettings()">Enregistrer les modifications</button></div>
   <div class="card"><h2>Données</h2><p class="sub">Les données restent sur cet appareil (hors connexion).</p>
   ${confirmReset?`<div class="warn">Supprimer cette tontine et toutes ses données ?</div><button class="del" style="width:100%;border:1px solid var(--wa)" onclick="reset()">Oui, supprimer</button>`:confirmZero?`<div class="warn">Remettre à zéro : l’historique, les tours, les paiements et les pénalités seront effacés. Les membres et les paramètres sont conservés.</div><div class="add"><button class="del" style="flex:1;border:1px solid var(--wa)" onclick="zero()">Oui, remettre à zéro</button><button class="sec" style="flex:1" onclick="confirmZero=false;render()">Annuler</button></div>`:`<div class="add">${isSuper()?`<button class="sec" style="flex:1" onclick="confirmZero=true;render()">Remettre à zéro</button>`:""}${isSuper()?`<button class="sec" style="flex:1" onclick="confirmReset=true;render()">Supprimer cette tontine</button>`:""}</div>${isSuper()?"":`<div class="sub" style="margin-top:8px">Seul le Super administrateur peut remettre à zéro ou supprimer une tontine.</div>`}`}</div>`;
 }
 function set(k,v){S[k]=v;save();render()}
 function saveSettings(){
   S.name=$("sn").value.trim()||S.name;S.amount=Math.max(0,+$("sa").value||0);S.cur=$("sc").value.trim()||S.cur;
-  S.penalty=Math.max(0,+$("sp").value||0);S.perDay=Math.max(0,+$("sd").value||0);S.freq=$("sf").value;
+  S.penalty=Math.max(0,+$("sp").value||0);S.perDay=Math.max(0,+$("sd").value||0);S.freq=$("sf").value;S.cc=$("sk").value.replace(/\D/g,"");S.zero=$("sz").value;
   save();render();toast("✓ Modifications enregistrées");
 }
 let toastT=null;
@@ -338,13 +372,13 @@ function home(){
 }
 function openT(id){S=A.list.find(t=>t.id===id);A.active=id;tab="tour";setSec=null;confirmClose=confirmReset=confirmZero=false;save();render();scrollTo(0,0)}
 function createT(){const t=newT($("tn").value.trim());A.list.push(t);S=t;A.active=t.id;tab="membres";save();render();scrollTo(0,0);toast("✓ Tontine créée")}
-let chat={unsub:null,code:null,msgs:[],db:null},rec=null;
+let chat={unsub:null,code:null,msgs:[],db:null},rec=null,confClr=false;
 const chatPath=()=>CLOUD?"espaces/"+A.esp+"/chat"+S.id:"groups/"+S.chatCode+"/messages";
 const rd=f=>new Promise(ok=>{const r=new FileReader();r.onload=()=>ok(r.result);r.onerror=()=>ok(null);r.readAsDataURL(f)});
 function shrink(f){return rd(f).then(u=>new Promise(ok=>{const im=new Image();im.onerror=()=>ok(null);im.onload=()=>{let s=Math.min(1,900/Math.max(im.width,im.height));for(let k=0;k<6;k++){const c=document.createElement("canvas");c.width=Math.max(1,im.width*s|0);c.height=Math.max(1,im.height*s|0);c.getContext("2d").drawImage(im,0,0,c.width,c.height);for(const q of[.7,.5,.35]){const d=c.toDataURL("image/jpeg",q);if(d.length<=200000)return ok(d)}s*=.75}ok(null)};im.src=u}))}
 function chatView(){
   if(!CLOUD&&!S.chatCode)return waCard()+`<div class="card"><h2>Messagerie du groupe</h2><p class="sub">Pour discuter avec les autres membres, tous doivent entrer le même code de groupe.</p><label>Code du groupe</label><input id="cc" placeholder="Ex. : amis2026" maxlength="24" autocapitalize="none" autocomplete="off"><button style="margin-top:12px" onclick="joinChat()">Rejoindre le groupe</button><button class="sec" style="margin-top:8px" onclick="$('cc').value=Math.random().toString(36).slice(2,8)">Générer un code</button></div>`;
-  return waCard()+`<div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px"><span class="sub">Groupe : <b>${esc(CLOUD?S.name:S.chatCode)}</b></span>${CLOUD?"":`<button class="del" onclick="leaveChat()">Quitter</button>`}</div><div id="chatstat" class="sub"></div>
+  return waCard()+`<div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px"><span class="sub">Groupe : <b>${esc(CLOUD?S.name:S.chatCode)}</b></span>${CLOUD?"":`<button class="del" onclick="leaveChat()">Quitter</button>`}</div><div id="chatstat" class="sub"></div>${isSuper()?(confClr?`<div class="warn">Effacer définitivement tous les messages de cette tontine ?</div><div class="add" style="margin-bottom:8px"><button class="del" style="flex:1;border:1px solid var(--wa)" onclick="clearChat()">Oui, tout effacer</button><button class="sec" style="flex:1" onclick="confClr=false;render()">Annuler</button></div>`:`<button class="del" style="margin-bottom:8px" onclick="confClr=true;render()">🗑️ Effacer tous les messages</button>`):""}
   <div class="card" id="chatlist" style="height:48vh;overflow-y:auto;padding:10px"></div>
   <div class="card" style="padding:10px"><input id="cm" placeholder="Écrire un message…" onkeydown="if(event.key==='Enter')sendTxt()"><div class="add" style="margin-top:8px"><button class="sec" style="flex:1;padding:11px 4px" onclick="$('cph').click()">📷 Photo</button><button class="sec" style="flex:1;padding:11px 4px" onclick="$('cf').click()">📎 Fichier</button><button class="sec" style="flex:1;padding:11px 4px" id="cr" onclick="recAudio()">🎤 Audio</button></div><button style="margin-top:8px" onclick="sendTxt()">Envoyer</button><input id="cph" type="file" accept="image/*" style="display:none" onchange="sendFile(this)"><input id="cf" type="file" style="display:none" onchange="sendFile(this)"></div>`;
 }
@@ -367,10 +401,24 @@ async function initChat(){
   const st=$("chatstat");if(st)st.textContent="Connexion…";
   if(CLOUD){try{await cloudInit();chat.db=cloud.db}catch(e){chat.db=null}}else{try{chat.db=chat.db||await claude.use("db")}catch(e){chat.db=null}}
   const s2=$("chatstat");
-  if(!chat.db){if(s2)s2.textContent="Messagerie indisponible ici : ouvrez le lien depuis un compte Claude connecté.";return}
+  if(!chat.db){if(s2)s2.textContent=CLOUD?"Messagerie indisponible : connexion au serveur impossible.":"Messagerie indisponible ici : ouvrez le lien depuis un compte Claude connecté.";return}
   if(s2)s2.textContent="";
   chat.code=cc;chat.msgs=[];
-  try{chat.unsub=chat.db.collection(chatPath()).orderBy("ts","asc").limit(300).onSnapshot(s=>{chat.msgs=s.docs.map(d=>Object.assign({id:d.id},d.data()));paintChat()},()=>{const x=$("chatstat");if(x)x.textContent="Connexion perdue. Réessayez dans un instant."})}catch(e){}
+  try{chat.unsub=chat.db.collection(chatPath()).orderBy("ts","asc").limit(300).onSnapshot(s=>{chat.msgs=s.docs.map(d=>Object.assign({id:d.id},d.data()));paintChat()},e=>{const x=$("chatstat");if(x)x.textContent="Messagerie : "+((e&&e.code)||"erreur")+((e&&e.code==="permission-denied")?" – mettez à jour les règles Firestore (voir LISEZMOI, étape 4).":"")})}catch(e){const x=$("chatstat");if(x)x.textContent="Messagerie : "+((e&&e.message)||"erreur")}
+}
+async function clearChat(){
+  if(!isSuper()){toast("Réservé au Super administrateur");return}
+  if(!chat.db){toast("Messagerie indisponible");return}
+  try{
+    const col=chat.db.collection(chatPath());
+    for(let n=0;n<50;n++){
+      const snap=await col.limit(400).get();
+      if(!snap.docs||!snap.docs.length)break;
+      if(CLOUD){const b=cloud.db.batch();snap.docs.forEach(d=>b.delete(d.ref));await b.commit()}
+      else await Promise.all(snap.docs.map(d=>col.doc(d.id).delete()));
+    }
+    confClr=false;chat.msgs=[];render();toast("✓ Tous les messages ont été effacés");
+  }catch(e){toast("Effacement impossible : "+((e&&e.code)||(e&&e.message)||"erreur"))}
 }
 function stopChat(){if(chat.unsub){try{chat.unsub()}catch(e){}}chat.unsub=null;chat.code=null;chat.msgs=[]}
 let waEdit=false;
@@ -389,7 +437,7 @@ function leaveChat(){stopChat();delete S.chatCode;save();render();toast("Vous av
 async function post(o){
   if(!chat.db){toast("Messagerie indisponible");return false}
   try{await chat.db.collection(chatPath()).add(Object.assign({ts:Date.now(),from:cur().name},o));return true}
-  catch(e){toast(e&&e.code==="not_granted"?"Envoi non autorisé pour ce compte":"Envoi impossible, réessayez");return false}
+  catch(e){toast("Envoi impossible : "+((e&&e.code)||(e&&e.message)||"erreur"));return false}
 }
 async function sendTxt(){const i=$("cm"),t=i.value.trim();if(!t)return;i.value="";if(!await post({type:"text",text:t.slice(0,2000)}))i.value=t}
 async function sendFile(el){
@@ -460,6 +508,27 @@ async function saveMe(){
   if(!chk(n,np,false))return;
   if(!okName(n,u.id)){toast("Ce nom d’utilisateur existe déjà");return}
   u.name=n;if(np)u.pass=await hp(np);save();render();toast("✓ Compte mis à jour");
+}
+let pend=null;
+function sauv(){
+  return`<div class="card"><h2>Sauvegarde</h2><p class="sub">Un fichier avec tous les comptes, les tontines et leurs historiques (sans la messagerie). Gardez-le en lieu sûr : il contient les mots de passe sous forme chiffrée.</p><button onclick="doBackup()">💾 Enregistrer une sauvegarde</button></div>
+  <div class="card"><h2>Restaurer</h2>${pend?`<div class="warn">Remplacer toutes les données actuelles par cette sauvegarde (${pend.list.length} tontine${pend.list.length>1?"s":""}, ${pend.users.length} compte${pend.users.length>1?"s":""}) ?</div><div class="add"><button class="del" style="flex:1;border:1px solid var(--wa)" onclick="applyRestore()">Oui, restaurer</button><button class="sec" style="flex:1" onclick="pend=null;render()">Annuler</button></div>`:`<p class="sub">Choisissez un fichier de sauvegarde (.json).</p><button class="sec" onclick="$('rf').click()">📂 Choisir un fichier</button><input id="rf" type="file" accept=".json,application/json" style="display:none" onchange="readRestore(this)">`}</div>`;
+}
+async function doBackup(){
+  if(!DL){toast("L’enregistrement de fichiers est indisponible ici");return}
+  const o={app:"tontine",v:1,date:new Date().toISOString(),users:A.users,list:A.list};
+  try{await DL.save({filename:"tontine-sauvegarde-"+today()+".json",data:JSON.stringify(o)});toast("✓ Sauvegarde enregistrée")}catch(e){}
+}
+function readRestore(el){
+  const f=el.files[0];el.value="";if(!f)return;const r=new FileReader();
+  r.onload=()=>{try{const o=JSON.parse(String(r.result));if(!o||o.app!=="tontine"||!Array.isArray(o.list)||!Array.isArray(o.users))throw 0;pend=o;render()}catch(e){toast("Fichier de sauvegarde invalide")}};
+  r.onerror=()=>toast("Lecture impossible");r.readAsText(f);
+}
+function applyRestore(){
+  if(!isSuper()||!pend)return;
+  A.users=pend.users;A.list=pend.list;norm();
+  if(!A.users.find(u=>u.id===A.session))A.session=null;
+  S=null;A.active=null;pend=null;setSec=null;save();render();toast("✓ Sauvegarde restaurée");
 }
 function sortedU(){
   const a=A.users.slice(),k=A.usort||"old",c=(x,y)=>x.name.localeCompare(y.name,"fr",{sensitivity:"base"});
