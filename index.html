@@ -90,6 +90,15 @@ button.csend{flex:none;width:54px;height:54px;border-radius:50%;padding:0;displa
 .composer.rec .cpill:not(.crb){display:none}.composer.rec .crb{display:flex}
 .rdot{width:11px;height:11px;border-radius:50%;background:#e5322d;animation:bl 1s infinite}
 @keyframes bl{50%{opacity:.25}}
+
+/* ===== Menu de suppression de message ===== */
+#mmenu{position:fixed;inset:0;z-index:100;display:flex;align-items:flex-end;justify-content:center}
+.mm-back{position:absolute;inset:0;background:rgba(0,0,0,.5)}
+.mm-sheet{position:relative;width:100%;max-width:560px;background:var(--card);border:2px solid var(--bc);border-radius:20px 20px 0 0;padding:16px 16px calc(16px + env(safe-area-inset-bottom,0px));box-shadow:var(--sh2)}
+.mm-sheet h2{margin:0 0 6px;font-size:17px}
+button.mm-b{background:var(--card)!important;color:var(--wa);border:1px solid var(--bd)!important;margin-top:8px;box-shadow:none!important;text-shadow:none}
+button.mm-c{color:var(--tx)}
+button.mm,button.mm:hover,button.mm:active{background:transparent!important;border:0!important;box-shadow:none!important;color:var(--mu);width:auto;padding:0 6px;font-size:18px;line-height:1;text-shadow:none;transform:none!important;filter:none;vertical-align:middle}
 </style></head><body>
 <main id="app"></main><nav id="nav"></nav>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
@@ -475,14 +484,15 @@ function chatView(){
 }
 function paintChat(){
   const el=$("chatlist");if(!el)return;const me=cur()?cur().name:"";
-  el.innerHTML=chat.msgs.length?chat.msgs.map((m,i)=>{
+  el.innerHTML=chat.msgs.length?chat.msgs.map((m,i)=>{if(A.hid&&A.hid[m.id])return"";
     const mine=m.from===me,dt=new Date(m.ts||0).toLocaleString("fr-FR",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"});
     let c="";const d=String(m.data||"");
     if(m.type==="image"&&d.startsWith("data:image/"))c=`<img src="${esc(d)}" alt="Photo" style="max-width:100%;border-radius:8px;display:block">`;
     else if(m.type==="audio"&&d.startsWith("data:audio/"))c=`<div class="sub" style="font-weight:700;margin-bottom:4px">🎤 ${m.dur?fmtD(m.dur)+"s":"Message vocal"}</div><audio controls src="${esc(d)}" style="max-width:100%"></audio>`;
     else if(m.type==="file")c=`📎 ${esc(m.name||"fichier")} <span class="sub">(${Math.max(1,Math.round((m.size||0)/1024))} Ko)</span>${DL?`<br><button class="sec" style="margin-top:6px;padding:6px 10px" onclick="dlFile(${i})">Enregistrer</button>`:""}`;
+    else if(m.type==="deleted")c=`<i class="sub">🚫 ${m.from===me?"Vous avez supprimé ce message":"Ce message a été supprimé"}</i>`;
     else c=esc(m.text||"").replace(/\n/g,"<br>");
-    return`<div style="display:flex;flex-direction:column;align-items:${mine?"flex-end":"flex-start"};margin:8px 0"><div class="sub">${esc(m.from||"?")} · ${dt}</div><div style="max-width:85%;padding:8px 10px;border-radius:12px;background:${mine?"var(--ac2)":"var(--bg)"};border:2px solid var(--bc);box-shadow:var(--sh2);word-break:break-word">${c}</div></div>`}).join(""):`<div class="sub">Aucun message. Écrivez le premier !</div>`;
+    return`<div style="display:flex;flex-direction:column;align-items:${mine?"flex-end":"flex-start"};margin:8px 0"><div class="sub">${esc(m.from||"?")} · ${dt} <button type="button" class="mm" aria-label="Options du message" onclick="msgMenu(${i})">⋮</button></div><div oncontextmenu="msgMenu(${i});return false" style="max-width:85%;padding:8px 10px;border-radius:12px;background:${mine?"var(--ac2)":"var(--bg)"};border:.5px solid var(--bc);box-shadow:0 1px 3px rgba(0,0,0,.28),0 3px 8px rgba(0,0,0,.12);word-break:break-word">${c}</div></div>`}).join(""):`<div class="sub">Aucun message. Écrivez le premier !</div>`;
   el.scrollTop=el.scrollHeight;
 }
 async function initChat(){
@@ -496,6 +506,22 @@ async function initChat(){
   if(s2)s2.textContent="";
   chat.code=cc;chat.msgs=[];
   try{chat.unsub=chat.db.collection(chatPath()).orderBy("ts","asc").limit(300).onSnapshot(s=>{chat.msgs=s.docs.map(d=>Object.assign({id:d.id},d.data()));paintChat()},e=>{const x=$("chatstat");if(x)x.textContent="Messagerie : "+((e&&e.code)||"erreur")+((e&&e.code==="permission-denied")?" – mettez à jour les règles Firestore (voir LISEZMOI, étape 4).":"")})}catch(e){const x=$("chatstat");if(x)x.textContent="Messagerie : "+((e&&e.message)||"erreur")}
+}
+function closeMenu(){const o=$("mmenu");if(o)o.remove()}
+function msgMenu(i){
+  const m=chat.msgs[i],me=cur();if(!m||!me)return;
+  const canAll=m.type!=="deleted"&&(m.from===me.name||isSuper());
+  closeMenu();
+  const o=document.createElement("div");o.id="mmenu";
+  o.innerHTML=`<div class="mm-back" onclick="closeMenu()"></div><div class="mm-sheet"><h2>Supprimer le message ?</h2>${canAll?`<button class="mm-b" onclick="delMsg(${i},'all')">Supprimer pour tout le monde</button>`:""}<button class="mm-b" onclick="delMsg(${i},'me')">Supprimer pour moi</button><button class="mm-b mm-c" onclick="closeMenu()">Annuler</button></div>`;
+  document.body.appendChild(o);
+}
+async function delMsg(i,mode){
+  const m=chat.msgs[i];closeMenu();if(!m)return;
+  if(mode==="me"){A.hid=A.hid||{};A.hid[m.id]=1;lsave();paintChat();toast("Message supprimé pour vous");return}
+  const me=cur();if(!me||!chat.db||!(m.from===me.name||isSuper())){toast("Suppression non autorisée");return}
+  try{await chat.db.collection(chatPath()).doc(m.id).update({type:"deleted",text:"",data:"",name:"",dur:0,by:me.name});toast("✓ Message supprimé pour tout le monde")}
+  catch(e){toast("Suppression impossible : "+((e&&e.code)||(e&&e.message)||"erreur"))}
 }
 async function clearChat(){
   if(!isSuper()){toast("Réservé au Super administrateur");return}
