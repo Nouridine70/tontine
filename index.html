@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="fr"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Tontine – Ébauche</title>
+<title>NourApp Tontine</title>
 <style>
 :root{--bg:#f6f4ef;--card:#fff;--tx:#1d2420;--mu:#6b746e;--ac:#1f7a4d;--ac2:#e3f1e8;--bd:#e3e0d6;--wa:#b4531c;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#121613;--card:#1c221e;--tx:#eef2ee;--mu:#98a39b;--ac:#4cc58a;--ac2:#1d3427;--bd:#2c352f;--wa:#f09a5f;color-scheme:dark}}
@@ -59,6 +59,37 @@ button.eye,button.eye:hover,button.eye:active{position:absolute;right:4px;top:50
 .pv .sig{display:flex;justify-content:space-between;align-items:flex-end;gap:24px;margin-top:40px;break-inside:avoid}.pv .sig .l{flex:1}.pv .sig .r{width:50%}.pv .sig .sp{height:90px;border:1px solid #888;margin:6px 0}
 @media print{.noprint{display:none!important}.pv{padding:0;margin:0;border-radius:0}}
 @media print{nav,#toast,button{display:none!important}body{background:#fff;color:#000;padding:0}.card{box-shadow:none;break-inside:avoid}}
+
+/* ===== Thème joyeux ===== */
+:root{--bgg:linear-gradient(160deg,#fff4df 0%,#d9ecff 45%,#bfdcff 100%);--bc:#7b2d8e;--glow:rgba(166,60,180,.32);--gl:rgba(255,255,255,.7);--sh2:0 10px 24px rgba(30,10,50,.38),0 3px 8px rgba(0,0,0,.28),0 0 20px var(--glow),inset 0 2px 0 rgba(255,255,255,.8);--btn:linear-gradient(135deg,#34c38f,#1c7c52)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bgg:linear-gradient(160deg,#1b1038 0%,#14233f 55%,#0e2f2c 100%);--bc:#c77dd1;--glow:rgba(199,125,209,.35);--gl:rgba(255,255,255,.08);--sh2:0 12px 28px rgba(0,0,0,.75),0 3px 8px rgba(0,0,0,.6),0 0 22px var(--glow),inset 0 1px 0 rgba(255,255,255,.2);--btn:linear-gradient(135deg,#4cc58a,#23996a)}}
+:root[data-theme="dark"]{--bgg:linear-gradient(160deg,#1b1038 0%,#14233f 55%,#0e2f2c 100%);--bc:#c77dd1;--glow:rgba(199,125,209,.35);--gl:rgba(255,255,255,.08);--sh2:0 12px 28px rgba(0,0,0,.75),0 3px 8px rgba(0,0,0,.6),0 0 22px var(--glow),inset 0 1px 0 rgba(255,255,255,.2);--btn:linear-gradient(135deg,#4cc58a,#23996a)}
+body{background:var(--bgg);background-attachment:fixed;min-height:100vh;font-family:ui-rounded,"SF Pro Rounded","Nunito","Segoe UI",system-ui,sans-serif}
+h1{background:linear-gradient(90deg,#1e7bff,#7a2fd0,#1f9d6a);-webkit-background-clip:text;background-clip:text;color:transparent;font-size:24px;font-weight:800}
+.card{border:2px solid var(--bc);border-radius:18px;background-image:linear-gradient(160deg,var(--gl),rgba(255,255,255,0) 45%);box-shadow:var(--sh2);transition:transform .15s,box-shadow .2s}
+.card[onclick]:hover{transform:translateY(-3px)}
+button:not(.sec):not(.del):not(.eye){background:var(--btn);border:2px solid rgba(255,255,255,.4);text-shadow:0 1px 2px rgba(0,0,0,.25)}
+.av{background:linear-gradient(135deg,#ffb347,#2f8cff);color:#fff;border:2px solid var(--bc);box-shadow:0 3px 8px rgba(0,0,0,.3)}
+.row.got .av{background:linear-gradient(135deg,#ffb347,#2f8cff)}
+.row.got{border:2px solid var(--ac)}
+.tag{border:2px solid var(--ac);font-weight:700}
+.bar{border:2px solid var(--bc)}
+nav{border-top:2px solid var(--bc);border-radius:18px 18px 0 0;box-shadow:0 -6px 22px var(--glow),0 -2px 8px rgba(0,0,0,.25);background-image:linear-gradient(180deg,var(--gl),rgba(255,255,255,0))}
+nav a.on{background:var(--ac2);border:2px solid var(--ac);border-radius:14px;margin:4px 2px}
+#toast{border:2px solid var(--bc);box-shadow:var(--sh2)}
+@media print{.card,.pv,nav{box-shadow:none!important;background-image:none!important}}
+
+/* ===== Compositeur façon WhatsApp ===== */
+.composer{display:flex;align-items:center;gap:8px;margin-top:10px}
+.cpill{flex:1;display:flex;align-items:center;gap:2px;min-width:0;background:var(--card);border:2px solid var(--bc);border-radius:30px;padding:2px 8px 2px 16px;box-shadow:var(--sh2)}
+.cpill:focus-within{box-shadow:0 0 0 4px var(--ring),var(--sh2)}
+.cpill input{border:0!important;box-shadow:none!important;background:transparent!important;color:var(--tx)!important;padding:13px 6px;flex:1;min-width:0;border-radius:0}
+button.ci,button.ci:hover,button.ci:active{background:transparent!important;border:0!important;box-shadow:none!important;color:var(--mu);width:auto;padding:8px;line-height:0;text-shadow:none;transform:none!important;filter:none}
+button.csend{flex:none;width:54px;height:54px;border-radius:50%;padding:0;display:grid;place-items:center;background:linear-gradient(135deg,#25d366,#128c4a)!important;color:#fff;border:2px solid rgba(255,255,255,.55)}
+.crb{display:none;align-items:center;gap:8px;padding-left:6px;font-weight:700}
+.composer.rec .cpill:not(.crb){display:none}.composer.rec .crb{display:flex}
+.rdot{width:11px;height:11px;border-radius:50%;background:#e5322d;animation:bl 1s infinite}
+@keyframes bl{50%{opacity:.25}}
 </style></head><body>
 <main id="app"></main><nav id="nav"></nav>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
@@ -170,7 +201,7 @@ function tour(n,pot){
   h+=`<div class="card ben"><span class="sub">Bénéficiaire du tour</span><b>${esc(b.name)}</b></div>
   <div class="card"><label style="margin:0 0 4px">Date limite de cotisation</label><input type="date" value="${S.due||""}" onchange="setDue(this.value)"><div class="sub" style="margin-top:6px">Après cette date, le retard est calculé automatiquement.</div></div>
   <div class="card"><h2>Cotisations reçues : ${cnt}/${n}</h2>${totalFine()?`<div class="sub">Pénalités à encaisser : ${fmt(totalFine())}</div>`:""}<div class="bar"><i style="width:${cnt/n*100}%"></i></div>`;
-  h+=S.members.map(m=>`<label class="row" style="margin:0;color:inherit;font-size:16px"><input type="checkbox" ${S.paid[m.id]?"checked":""} onchange="pay(${m.id},this.checked)"><span class="grow">${esc(m.name)}${S.paid[m.id]?' <span class="tag">✓ payé</span>':""}${m.phone?`<br><a class="sub" href="tel:${esc(m.phone)}" style="color:var(--mu)">${esc(m.phone)}</a>`:""}<div style="margin-top:6px">${S.paid[m.id]?`<button class="del" onclick="showPrint('recu',${m.id})">🧾 Reçu</button>`:`<button class="del" onclick="remind(${m.id})">💬 Rappel</button>`}</div></span>${m.id===S.cur_b?'<span class="tag">bénéficiaire</span>':""}<button class="del" onclick="late(${m.id})">${lateOf(m).late?"⏰ "+fmt(fineOf(m))+(lateOf(m).days?" · "+lateOf(m).days+" j":""):"Retard ?"}</button></label>`).join("")+`</div>`;
+  h+=S.members.map(m=>`<label class="row" style="margin:0;color:inherit;font-size:16px"><input type="checkbox" ${S.paid[m.id]?"checked":""} onchange="pay(${m.id},this.checked)"><span class="grow">${esc(m.name)}${S.paid[m.id]?' <span class="tag">✓ payé</span>':""}${m.phone?`<br><a class="sub" href="tel:${esc(m.phone)}" style="color:var(--mu)">${esc(m.phone)}</a>`:""}${isSuper()?`<div style="margin-top:6px">${S.paid[m.id]?`<button class="del" onclick="showPrint('recu',${m.id})">🧾 Reçu</button>`:`<button class="del" onclick="remind(${m.id})">💬 Rappel</button>`}</div>`:""}</span>${m.id===S.cur_b?'<span class="tag">bénéficiaire</span>':""}${isSuper()?`<button class="del" onclick="late(${m.id})">${lateOf(m).late?"⏰ "+fmt(fineOf(m))+(lateOf(m).days?" · "+lateOf(m).days+" j":""):"Retard ?"}</button>`:""}</label>`).join("")+`</div>`;
   if(confirmClose)h+=`<div class="warn">Il manque ${n-cnt} cotisation${n-cnt>1?"s":""}. Clôturer quand même ?</div>`;
   return h+(1?`<button class="sec" style="margin-bottom:10px" onclick="showPrint('tour')">🖨️ Imprimer le suivi du tour</button>`:"")+`<button onclick="closeRound(${n},${cnt})">${confirmClose?"Oui, clôturer le tour":"Clôturer le tour"}</button>`;
 }
@@ -209,7 +240,7 @@ function printParts(k,id){
   return{t,b,d};
 }
 let pv=null;
-function showPrint(k,id){const p=printParts(k,id);if(!p){toast("Rien à imprimer pour le moment");return}pv={k,id,t:p.t,b:p.b,d:p.d};render();scrollTo(0,0)}
+function showPrint(k,id){if(k==="recu"&&!isSuper())return;const p=printParts(k,id);if(!p){toast("Rien à imprimer pour le moment");return}pv={k,id,t:p.t,b:p.b,d:p.d};render();scrollTo(0,0)}
 function printView(){
   $("nav").innerHTML="";
   $("app").innerHTML=`<div class="noprint"><button class="del" style="margin-bottom:8px" onclick="pv=null;render()">← Retour</button><div class="card"><h2>Aperçu avant impression</h2><p class="sub">Pour imprimer ou enregistrer en PDF : appuyez sur le menu ⋮ de Chrome, puis <b>Partager</b> → <b>Imprimer</b> (sur ordinateur : Ctrl + P).</p><button onclick="try{window.print()}catch(e){}toast('Si rien ne s’ouvre, utilisez le menu ⋮ du navigateur → Partager → Imprimer')">🖨️ Imprimer</button>${DL?`<button class="sec" style="margin-top:8px" onclick="printDoc(pv.k,pv.id)">Télécharger le fichier imprimable</button>`:""}</div></div><div class="pv"><h1>${esc(S.name)}</h1><div class="s">${pv.t} · ${pv.d} · cotisation ${fmt(S.amount)} (${esc(S.freq)})</div>${pv.b}<div class="sig"><div class="l">Fait le ${pv.d}</div><div class="r"><b>Signature du responsable</b><div class="sp"></div>Nom : ______________________</div></div></div>`;
@@ -225,7 +256,7 @@ async function exportCsv(){
   const csv="\ufeff"+rows.map(r=>r.map(q).join(";")).join("\r\n");
   try{await DL.save({filename:(S.name.replace(/[^\w\- ]+/g,"").trim()||"tontine")+" - recapitulatif.csv",data:csv});toast("✓ Récapitulatif exporté")}catch(e){}
 }
-function late(id){S.late[id]=!S.late[id];save();render();toast(S.late[id]?"⏰ Retard marqué":"Retard retiré")}
+function late(id){if(!isSuper())return;S.late[id]=!S.late[id];save();render();toast(S.late[id]?"⏰ Retard marqué":"Retard retiré")}
 function closeRound(n,cnt){
   if(cnt<n&&!confirmClose){confirmClose=true;render();toast("Cotisations manquantes : appuie encore pour confirmer");return}
   const b=mem(S.cur_b);
@@ -236,12 +267,71 @@ function closeRound(n,cnt){
 function newCycle(){S.cycle++;S.done=[];save();render();toast("✓ Nouveau cycle démarré")}
 
 function membres(){
-  return`<div class="card"><h2>Ajouter un membre</h2><input id="mn" placeholder="Nom du membre (ex. : Awa Traoré)" maxlength="40"><input id="mp" type="tel" placeholder="Téléphone (ex. : 07 12 34 56 78)" maxlength="20" style="margin-top:8px">${CP?`<button class="sec" style="margin-top:8px" onclick="pickC('mn','mp')">📇 Choisir dans mes contacts</button>`:""}<button class="sec" style="margin-top:8px" onclick="$('vf').click()">📄 Importer un contact (.vcf)</button><input id="vf" type="file" accept=".vcf,.vcard,text/vcard,text/x-vcard,text/directory" style="display:none" onchange="impVcf(this,'mn','mp')"><button style="margin-top:8px" onclick="addM()">Ajouter</button></div>
-  <div class="card">${S.members.length>1?`<label style="margin:0 0 4px">Trier par</label><select onchange="setSort(this.value)" style="margin-bottom:6px">${[["old","Plus ancien d’abord"],["new","Plus récent d’abord"],["az","Alphabétique A → Z"],["za","Alphabétique Z → A"]].map(o=>`<option value="${o[0]}" ${(A.msort||"old")===o[0]?"selected":""}>${o[1]}</option>`).join("")}</select>`:""}${S.members.length?sortedM().map(m=>`<div class="row${S.done.includes(m.id)?" got":""}"><div class="av">${esc(m.name[0].toUpperCase())}</div>${editId===m.id?`<div class="grow"><input id="en" value="${esc(m.name)}" placeholder="Nom du membre" maxlength="40"><input id="ep" type="tel" value="${esc(m.phone||"")}" placeholder="Téléphone (ex. : 07 12 34 56 78)" maxlength="20" style="margin-top:6px">${CP?`<button class="sec" style="margin-top:6px" onclick="pickC('en','ep')">📇 Choisir dans mes contacts</button>`:""}<button class="sec" style="margin-top:6px" onclick="$('vf2').click()">📄 Importer un contact (.vcf)</button><input id="vf2" type="file" accept=".vcf,.vcard,text/vcard,text/x-vcard,text/directory" style="display:none" onchange="impVcf(this,'en','ep')"><div class="add" style="margin-top:6px"><button onclick="saveM(${m.id})">Enregistrer</button><button class="sec" onclick="editId=null;render()">Annuler</button></div></div>`:`<div class="grow">${esc(m.name)}${S.done.includes(m.id)?' <span class="tag">servi</span>':""}<div class="sub">${m.phone?`<a href="tel:${esc(m.phone)}" style="color:inherit">${esc(m.phone)}</a>`:"Pas de téléphone"}</div></div><button class="del" onclick="editId=${m.id};render()">Modifier</button><button class="del" onclick="delM(${m.id})">Retirer</button>`}</div>`).join(""):`<span class="sub">Aucun membre pour l’instant.</span>`}</div>${S.members.length?`<button class="sec" onclick="showPrint('membres')">🖨️ Imprimer la liste des membres</button>`:""}`;
+  return`${isSuper()?`<div class="card"><h2>Ajouter un membre</h2><input id="mn" placeholder="Nom du membre (ex. : Awa Traoré)" maxlength="40"><input id="mp" type="tel" placeholder="Téléphone (ex. : 07 12 34 56 78)" maxlength="20" style="margin-top:8px">${CP?`<button class="sec" style="margin-top:8px" onclick="pickC('mn','mp')">📇 Choisir dans mes contacts</button>`:""}<button class="sec" style="margin-top:8px" onclick="$('vf').click()">📄 Importer un contact (.vcf)</button><input id="vf" type="file" accept=".vcf,.vcard,text/vcard,text/x-vcard,text/directory" style="display:none" onchange="impVcf(this,'mn','mp')"><button style="margin-top:8px" onclick="addM()">Ajouter</button></div>`:""}
+  <div class="card">${S.members.length>1?`<label style="margin:0 0 4px">Trier par</label><select onchange="setSort(this.value)" style="margin-bottom:6px">${[["old","Plus ancien d’abord"],["new","Plus récent d’abord"],["az","Alphabétique A → Z"],["za","Alphabétique Z → A"]].map(o=>`<option value="${o[0]}" ${(A.msort||"old")===o[0]?"selected":""}>${o[1]}</option>`).join("")}</select>`:""}${S.members.length?sortedM().map(m=>`<div class="row${S.done.includes(m.id)?" got":""}"><div class="av">${esc(m.name[0].toUpperCase())}</div>${editId===m.id?`<div class="grow"><input id="en" value="${esc(m.name)}" placeholder="Nom du membre" maxlength="40"><input id="ep" type="tel" value="${esc(m.phone||"")}" placeholder="Téléphone (ex. : 07 12 34 56 78)" maxlength="20" style="margin-top:6px">${CP?`<button class="sec" style="margin-top:6px" onclick="pickC('en','ep')">📇 Choisir dans mes contacts</button>`:""}<button class="sec" style="margin-top:6px" onclick="$('vf2').click()">📄 Importer un contact (.vcf)</button><input id="vf2" type="file" accept=".vcf,.vcard,text/vcard,text/x-vcard,text/directory" style="display:none" onchange="impVcf(this,'en','ep')"><div class="add" style="margin-top:6px"><button onclick="saveM(${m.id})">Enregistrer</button><button class="sec" onclick="editId=null;render()">Annuler</button></div></div>`:`<div class="grow">${esc(m.name)}${S.done.includes(m.id)?' <span class="tag">servi</span>':""}<div class="sub">${m.phone?`<a href="tel:${esc(m.phone)}" style="color:inherit">${esc(m.phone)}</a>`:"Pas de téléphone"}</div></div>${isSuper()?`<button class="del" onclick="editId=${m.id};render()">Modifier</button><button class="del" onclick="delM(${m.id})">Retirer</button>`:""}`}</div>`).join(""):`<span class="sub">Aucun membre pour l’instant.</span>`}</div>${S.members.length?`<button class="sec" onclick="showPrint('membres')">🖨️ Imprimer la liste des membres</button>`:""}`;
 }
-function addM(){const v=$("mn").value.trim();if(!v){toast("Entrez d’abord un nom");return}S.members.push({id:Date.now(),name:v,phone:$("mp").value.trim()});save();render();$("mn").focus();toast("✓ Membre ajouté")}
+function addM(){if(!isSuper())return;const v=$("mn").value.trim();if(!v){toast("Entrez d’abord un nom");return}S.members.push({id:Date.now(),name:v,phone:$("mp").value.trim()});save();render();$("mn").focus();toast("✓ Membre ajouté")}
 let editId=null;
 const CP=!!(navigator.contacts&&navigator.contacts.select);
+/* ===== Notifications ===== */
+let myTopic=null;const nsubs={};
+async function sha(t){const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(t));return Array.from(new Uint8Array(b)).map(x=>x.toString(16).padStart(2,"0")).join("")}
+async function loadTopic(){try{const u=cur();myTopic="nt-"+(await sha(A.esp+":"+u.id)).slice(0,24)}catch(e){myTopic="indisponible"}render()}
+async function showNotif(title,body){
+  if(!("Notification" in window)||Notification.permission!=="granted")return;
+  try{const reg=await navigator.serviceWorker.getRegistration();if(reg){await reg.showNotification(title,{body,tag:"nourapp",renotify:true,vibrate:[120,60,120]});return}}catch(e){}
+  try{new Notification(title,{body})}catch(e){}
+}
+function notifyMsg(t,m){
+  const me=cur();if(!me||m.from===me.name)return;
+  const prev=m.type==="text"?String(m.text||"").slice(0,100):m.type==="image"?"📷 Photo":m.type==="audio"?"🎤 Message vocal"+(m.dur?" "+fmtD(m.dur)+"s":""):"📎 "+(m.name||"Fichier");
+  const vis=document.visibilityState==="visible";
+  if(vis&&tab==="chat"&&S&&S.id===t.id)return;
+  if(vis)toast("💬 "+m.from+" · "+t.name+" : "+prev);
+  else if(A.notif)showNotif(m.from+" · "+t.name,prev);
+}
+function stopNotif(){for(const k in nsubs){try{nsubs[k]()}catch(e){}delete nsubs[k]}}
+function syncNotif(){
+  if(!CLOUD||!cloud.ok||!A.esp||!cur()){stopNotif();return}
+  const ids=new Set(A.list.map(t=>String(t.id)));
+  for(const k in nsubs)if(!ids.has(k)){try{nsubs[k]()}catch(e){}delete nsubs[k]}
+  A.list.forEach(t=>{
+    const k=String(t.id);if(nsubs[k])return;const since=Date.now()-3000;
+    try{nsubs[k]=cloud.db.collection("espaces/"+A.esp+"/chat"+t.id).where("ts",">",since).onSnapshot(s=>{s.docChanges().forEach(c=>{if(c.type==="added")notifyMsg(A.list.find(x=>x.id===t.id)||t,c.doc.data())})},()=>{})}catch(e){}
+  });
+}
+async function ntfyOthers(o){
+  try{
+    const me=cur();if(!me||!A.esp)return;
+    const what=o.type==="text"?"un message":o.type==="image"?"une photo":o.type==="audio"?"un vocal":"un fichier";
+    const msg=me.name+" a envoyé "+what+" dans « "+S.name+" »";
+    for(const u of A.users){
+      if(u.id===me.id)continue;
+      const topic="nt-"+(await sha(A.esp+":"+u.id)).slice(0,24);
+      fetch("https://ntfy.sh/",{method:"POST",body:JSON.stringify({topic,title:"NourApp Tontine",message:msg,tags:["speech_balloon"],click:location.origin+location.pathname})}).catch(()=>{});
+    }
+  }catch(e){}
+}
+async function enableNotif(){
+  if(!("Notification" in window)){toast("Notifications non prises en charge sur ce navigateur");return}
+  try{if("serviceWorker" in navigator)await navigator.serviceWorker.register("sw.js")}catch(e){}
+  const r=await Notification.requestPermission();
+  A.notif=r==="granted";lsave();render();
+  toast(A.notif?"✓ Notifications activées":"Notifications refusées par le navigateur");
+}
+function testNotif(){
+  if(!("Notification" in window)||Notification.permission!=="granted"){toast("Activez d’abord les notifications");return}
+  toast("Test dans 3 secondes : quittez l’application pour voir la notification");
+  setTimeout(()=>showNotif("NourApp Tontine","Ceci est une notification de test"),3000);
+}
+function copyTopic(){navigator.clipboard.writeText(myTopic||"").then(()=>toast("✓ Sujet copié")).catch(()=>toast("Appuyez sur le texte pour le sélectionner"))}
+function notifView(){
+  const ok="Notification" in window,perm=ok?Notification.permission:"none";
+  const st=!ok?"Non pris en charge sur ce navigateur":perm==="granted"?(A.notif?"✅ Activées sur cet appareil":"Autorisées, mais désactivées"):perm==="denied"?"⛔ Refusées : autorisez-les dans les réglages du site (cadenas de la barre d’adresse)":"Non activées";
+  if(!myTopic&&CLOUD&&A.esp)loadTopic();
+  return`<div class="card"><h2>Notifications dans le navigateur</h2><p class="sub">Un nouveau message reçu pendant que l’application est ouverte ou en arrière-plan déclenche une notification.</p><div class="sub"><b>${st}</b></div><div class="add" style="margin-top:10px"><button style="flex:1" onclick="enableNotif()">${A.notif?"Réactiver":"Activer"}</button><button class="sec" style="flex:1" onclick="testNotif()">Tester</button></div>${A.notif?`<button class="del" style="margin-top:8px" onclick="A.notif=false;lsave();render()">Désactiver</button>`:""}</div>
+  ${CLOUD&&A.esp?`<div class="card"><h2>Même application fermée</h2><p class="sub">Installez gratuitement l’application <b>ntfy</b> (Play Store ou App Store), appuyez sur <b>+</b> et entrez ce sujet personnel (serveur par défaut : ntfy.sh).</p><input readonly value="${esc(myTopic||"Calcul…")}" onclick="this.select()"><button class="sec" style="margin-top:8px" onclick="copyTopic()">Copier le sujet</button><p class="sub" style="margin-top:8px">Vous recevrez « X a envoyé un message dans … » même si l’application est fermée. Le contenu des messages n’est jamais envoyé.</p></div>`:""}`;
+}
 function addEyes(){
   document.querySelectorAll('#app input[type=password]:not([data-eye])').forEach(i=>{
     i.setAttribute("data-eye","1");
@@ -301,7 +391,7 @@ function waNum(p){
   if(S.zero==="strip")d=d.replace(/^0+/,"");
   return cc+d;
 }
-function remind(id){
+function remind(id){if(!isSuper())return;
   const m=mem(id);if(!m)return;const x=lateOf(m),f=fineOf(m);
   const t=`Bonjour ${m.name}, rappel de cotisation pour la tontine « ${S.name} » : ${fmt(S.amount)} à payer${S.due?" avant le "+S.due.split("-").reverse().join("/"):""}${x.late?` (retard${x.days?" de "+x.days+" jour"+(x.days>1?"s":""):""}, pénalité ${fmt(f)})`:""}. Merci !`;
   const n=waNum(m.phone);
@@ -314,8 +404,8 @@ function sortedM(){
   return a;
 }
 function setSort(v){A.msort=v;save();render()}
-function saveM(id){const m=mem(id),v=$("en").value.trim();if(v){m.name=v;m.phone=$("ep").value.trim()}editId=null;save();render();toast(v?"✓ Membre modifié":"Le nom ne peut pas être vide")}
-function delM(id){if(S.cur_b===id){toast("Impossible : ce membre est le bénéficiaire du tour");return}S.members=S.members.filter(m=>m.id!==id);S.done=S.done.filter(x=>x!==id);delete S.paid[id];save();render();toast("✓ Membre retiré")}
+function saveM(id){if(!isSuper())return;const m=mem(id),v=$("en").value.trim();if(v){m.name=v;m.phone=$("ep").value.trim()}editId=null;save();render();toast(v?"✓ Membre modifié":"Le nom ne peut pas être vide")}
+function delM(id){if(!isSuper())return;if(S.cur_b===id){toast("Impossible : ce membre est le bénéficiaire du tour");return}S.members=S.members.filter(m=>m.id!==id);S.done=S.done.filter(x=>x!==id);delete S.paid[id];save();render();toast("✓ Membre retiré")}
 
 function sortedH(){
   const a=S.hist.slice().sort((x,y)=>x.cycle-y.cycle||x.round-y.round);
@@ -330,13 +420,14 @@ function histo(){
 
 function secMenu(){
   const th={auto:"automatique",light:"claire",dark:"sombre"}[A.theme];
-  const L=[["app","🎨","Apparence","Thème : "+th],["par","⚙️","Paramètres de la tontine","Nom, cotisation, pénalités, fréquence"],["don","🗂️","Données","Remise à zéro et suppression"],["cpt","👤","Mon compte",cur().name+" · "+(isSuper()?"Super administrateur":"Administrateur")],...(isSuper()?[["usr","🔐","Gestion des comptes",A.users.length+" utilisateur"+(A.users.length>1?"s":"")]]:[]),...(isSuper()?[["sav","💾","Sauvegarde","Enregistrer ou restaurer les données"]]:[])];
+  const L=[["app","🎨","Apparence","Thème : "+th],["par","⚙️","Paramètres de la tontine","Nom, cotisation, pénalités, fréquence"],["don","🗂️","Données","Remise à zéro et suppression"],["ntf","🔔","Notifications","Alertes de nouveaux messages"],["cpt","👤","Mon compte",cur().name+" · "+(isSuper()?"Super administrateur":"Administrateur")],...(isSuper()?[["usr","🔐","Gestion des comptes",A.users.length+" utilisateur"+(A.users.length>1?"s":"")]]:[]),...(isSuper()?[["sav","💾","Sauvegarde","Enregistrer ou restaurer les données"]]:[])];
   return L.map(s=>`<div class="card" onclick="setSec='${s[0]}';editU=confU=null;render();scrollTo(0,0)" style="cursor:pointer"><div class="row" style="border:0;padding:0"><div class="av">${s[1]}</div><div class="grow"><b>${s[2]}</b><div class="sub">${s[3]}</div></div><span class="sub" style="font-size:22px">›</span></div></div>`).join("");
 }
 function reglages(){
   if(!setSec)return secMenu();
   const bk=`<button class="del" style="margin-bottom:8px" onclick="setSec=null;confirmReset=confirmZero=false;render()">← Réglages</button>`;
   if(setSec==="cpt")return bk+compte();
+  if(setSec==="ntf")return bk+notifView();
   if(setSec==="usr"&&isSuper())return bk+users();
   if(setSec==="sav"&&isSuper())return bk+sauv();
   const d=document.createElement("div");d.innerHTML=reglagesFull();
@@ -366,7 +457,7 @@ function reset(){if(!isSuper()){toast("Seul le Super administrateur peut supprim
 function themeCard(){return`<div class="card"><h2>Apparence</h2><div class="add">${[["auto","Automatique"],["light","Clair"],["dark","Sombre"]].map(t=>`<button style="flex:1;padding:11px 6px" class="${A.theme===t[0]?"":"sec"}" onclick="setTheme('${t[0]}')">${t[1]}</button>`).join("")}</div></div>`}
 function home(){
   $("nav").innerHTML="";const L=A.list;
-  $("app").innerHTML=`<h1>Mes tontines</h1><div class="sub">${L.length} tontine${L.length>1?"s":""} · 👤 ${esc(cur().name)}</div>`+
+  $("app").innerHTML=`<div class="sub" style="font-weight:700">🤝 NourApp Tontine</div><h1>Bonjour ${esc(cur().name)} 👋</h1><div class="sub">${L.length} tontine${L.length>1?"s":""} · 👤 ${esc(cur().name)}</div>`+
   (L.length?L.map(t=>{const n=t.members.length;return`<div class="card" onclick="openT(${t.id})" style="cursor:pointer"><div class="row" style="border:0;padding:0"><div class="av">${esc((t.name[0]||"T").toUpperCase())}</div><div class="grow"><b>${esc(t.name)}</b><div class="sub">${n} membre${n>1?"s":""} · ${Number(t.amount).toLocaleString("fr-FR")} ${esc(t.cur)} · ${esc(t.freq)}</div></div><span class="tag">Cycle ${t.cycle}</span></div></div>`}).join(""):`<div class="card sub">Aucune tontine pour l’instant. Créez la première.</div>`)+
   `<div class="card"><h2>Nouvelle tontine</h2><div class="add"><input id="tn" placeholder="Nom de la tontine (ex. : Tontine des amis)" maxlength="40"><button onclick="createT()">+</button></div></div>`+themeCard();
 }
@@ -380,7 +471,7 @@ function chatView(){
   if(!CLOUD&&!S.chatCode)return waCard()+`<div class="card"><h2>Messagerie du groupe</h2><p class="sub">Pour discuter avec les autres membres, tous doivent entrer le même code de groupe.</p><label>Code du groupe</label><input id="cc" placeholder="Ex. : amis2026" maxlength="24" autocapitalize="none" autocomplete="off"><button style="margin-top:12px" onclick="joinChat()">Rejoindre le groupe</button><button class="sec" style="margin-top:8px" onclick="$('cc').value=Math.random().toString(36).slice(2,8)">Générer un code</button></div>`;
   return waCard()+`<div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px"><span class="sub">Groupe : <b>${esc(CLOUD?S.name:S.chatCode)}</b></span>${CLOUD?"":`<button class="del" onclick="leaveChat()">Quitter</button>`}</div><div id="chatstat" class="sub"></div>${isSuper()?(confClr?`<div class="warn">Effacer définitivement tous les messages de cette tontine ?</div><div class="add" style="margin-bottom:8px"><button class="del" style="flex:1;border:1px solid var(--wa)" onclick="clearChat()">Oui, tout effacer</button><button class="sec" style="flex:1" onclick="confClr=false;render()">Annuler</button></div>`:`<button class="del" style="margin-bottom:8px" onclick="confClr=true;render()">🗑️ Effacer tous les messages</button>`):""}
   <div class="card" id="chatlist" style="height:48vh;overflow-y:auto;padding:10px"></div>
-  <div class="card" style="padding:10px"><input id="cm" placeholder="Écrire un message…" onkeydown="if(event.key==='Enter')sendTxt()"><div class="add" style="margin-top:8px"><button class="sec" style="flex:1;padding:11px 4px" onclick="$('cph').click()">📷 Photo</button><button class="sec" style="flex:1;padding:11px 4px" onclick="$('cf').click()">📎 Fichier</button><button class="sec" style="flex:1;padding:11px 4px" id="cr" onclick="recAudio()">🎤 Audio</button></div><button style="margin-top:8px" onclick="sendTxt()">Envoyer</button><input id="cph" type="file" accept="image/*" style="display:none" onchange="sendFile(this)"><input id="cf" type="file" style="display:none" onchange="sendFile(this)"></div>`;
+  <div class="composer"><div class="cpill"><input id="cm" placeholder="Message" autocomplete="off" oninput="cmUpd()" onkeydown="if(event.key==='Enter')cAct()"><button type="button" class="ci" aria-label="Joindre un fichier" onclick="$('cf').click()">${IC.clip}</button><button type="button" class="ci" id="cam" aria-label="Prendre une photo" onclick="$('cph').click()">${IC.cam}</button></div><div class="cpill crb"><button type="button" class="ci" aria-label="Annuler l’enregistrement" onclick="recCancel()">${IC.trash}</button><span class="rdot"></span><span id="crt">0:00</span><span class="sub" style="margin-left:auto;padding-right:10px">Enregistrement…</span></div><button type="button" class="csend" id="cbtn" aria-label="Message vocal ou envoyer" onclick="cAct()">${IC.mic}</button><input id="cph" type="file" accept="image/*" style="display:none" onchange="sendFile(this)"><input id="cf" type="file" style="display:none" onchange="sendFile(this)"></div>`;
 }
 function paintChat(){
   const el=$("chatlist");if(!el)return;const me=cur()?cur().name:"";
@@ -388,10 +479,10 @@ function paintChat(){
     const mine=m.from===me,dt=new Date(m.ts||0).toLocaleString("fr-FR",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"});
     let c="";const d=String(m.data||"");
     if(m.type==="image"&&d.startsWith("data:image/"))c=`<img src="${esc(d)}" alt="Photo" style="max-width:100%;border-radius:8px;display:block">`;
-    else if(m.type==="audio"&&d.startsWith("data:audio/"))c=`<audio controls src="${esc(d)}" style="max-width:100%"></audio>`;
+    else if(m.type==="audio"&&d.startsWith("data:audio/"))c=`<div class="sub" style="font-weight:700;margin-bottom:4px">🎤 ${m.dur?fmtD(m.dur)+"s":"Message vocal"}</div><audio controls src="${esc(d)}" style="max-width:100%"></audio>`;
     else if(m.type==="file")c=`📎 ${esc(m.name||"fichier")} <span class="sub">(${Math.max(1,Math.round((m.size||0)/1024))} Ko)</span>${DL?`<br><button class="sec" style="margin-top:6px;padding:6px 10px" onclick="dlFile(${i})">Enregistrer</button>`:""}`;
     else c=esc(m.text||"").replace(/\n/g,"<br>");
-    return`<div style="display:flex;flex-direction:column;align-items:${mine?"flex-end":"flex-start"};margin:8px 0"><div class="sub">${esc(m.from||"?")} · ${dt}</div><div style="max-width:85%;padding:8px 10px;border-radius:12px;background:${mine?"var(--ac2)":"var(--bg)"};border:1px solid var(--bd);word-break:break-word">${c}</div></div>`}).join(""):`<div class="sub">Aucun message. Écrivez le premier !</div>`;
+    return`<div style="display:flex;flex-direction:column;align-items:${mine?"flex-end":"flex-start"};margin:8px 0"><div class="sub">${esc(m.from||"?")} · ${dt}</div><div style="max-width:85%;padding:8px 10px;border-radius:12px;background:${mine?"var(--ac2)":"var(--bg)"};border:2px solid var(--bc);box-shadow:var(--sh2);word-break:break-word">${c}</div></div>`}).join(""):`<div class="sub">Aucun message. Écrivez le premier !</div>`;
   el.scrollTop=el.scrollHeight;
 }
 async function initChat(){
@@ -423,39 +514,63 @@ async function clearChat(){
 function stopChat(){if(chat.unsub){try{chat.unsub()}catch(e){}}chat.unsub=null;chat.code=null;chat.msgs=[]}
 let waEdit=false;
 function waCard(){
-  if(S.wa&&!waEdit)return`<div class="card"><h2>Groupe WhatsApp</h2><a href="${esc(S.wa)}" target="_blank" rel="noopener noreferrer" style="display:block;text-align:center;text-decoration:none;background:#25d366;color:#06330f;font-weight:700;padding:12px;border-radius:10px;box-shadow:var(--sh)">💬 Ouvrir le groupe WhatsApp</a><div class="sub" style="margin-top:8px;word-break:break-all">${esc(S.wa)}</div><div class="add" style="margin-top:8px"><button class="del" onclick="waEdit=true;render()">Modifier le lien</button><button class="del" onclick="delWa()">Retirer</button></div></div>`;
+  if(S.wa&&!waEdit)return`<div class="card"><h2>Groupe WhatsApp</h2><a href="${esc(S.wa)}" target="_blank" rel="noopener noreferrer" style="display:block;text-align:center;text-decoration:none;background:#25d366;color:#06330f;font-weight:700;padding:12px;border-radius:10px;box-shadow:var(--sh)">💬 Ouvrir le groupe WhatsApp</a><div class="sub" style="margin-top:8px;word-break:break-all">${esc(S.wa)}</div>${isSuper()?`<div class="add" style="margin-top:8px"><button class="del" onclick="waEdit=true;render()">Modifier le lien</button><button class="del" onclick="delWa()">Retirer</button></div>`:""}</div>`;
+  if(!isSuper())return"";
   return`<div class="card"><h2>Groupe WhatsApp</h2><p class="sub">Collez le lien d’invitation du groupe WhatsApp de la tontine : les membres le rejoignent en un appui.</p><input id="wl" value="${esc(S.wa||"")}" placeholder="https://chat.whatsapp.com/…" autocapitalize="none" autocomplete="off"><div class="add" style="margin-top:8px"><button style="flex:1" onclick="saveWa()">Enregistrer le lien</button>${S.wa?`<button class="sec" style="flex:1" onclick="waEdit=false;render()">Annuler</button>`:""}</div></div>`;
 }
-function saveWa(){
+function saveWa(){if(!isSuper())return;
   const v=$("wl").value.trim();
   if(!/^https:\/\/(chat\.whatsapp\.com|wa\.me|whatsapp\.com)\//i.test(v)){toast("Lien WhatsApp invalide (il commence par https://chat.whatsapp.com/)");return}
   S.wa=v;waEdit=false;save();render();toast("✓ Lien WhatsApp enregistré");
 }
-function delWa(){delete S.wa;waEdit=false;save();render();toast("Lien WhatsApp retiré")}
+function delWa(){if(!isSuper())return;delete S.wa;waEdit=false;save();render();toast("Lien WhatsApp retiré")}
 function joinChat(){const c=($("cc").value||"").toLowerCase().replace(/[^a-z0-9-]/g,"").slice(0,24);if(c.length<4){toast("Le code doit avoir 4 caractères minimum (lettres et chiffres)");return}S.chatCode=c;save();render();toast("✓ Groupe rejoint")}
 function leaveChat(){stopChat();delete S.chatCode;save();render();toast("Vous avez quitté le groupe")}
 async function post(o){
   if(!chat.db){toast("Messagerie indisponible");return false}
-  try{await chat.db.collection(chatPath()).add(Object.assign({ts:Date.now(),from:cur().name},o));return true}
+  try{await chat.db.collection(chatPath()).add(Object.assign({ts:Date.now(),from:cur().name},o));if(CLOUD)ntfyOthers(o);return true}
   catch(e){toast("Envoi impossible : "+((e&&e.code)||(e&&e.message)||"erreur"));return false}
 }
-async function sendTxt(){const i=$("cm"),t=i.value.trim();if(!t)return;i.value="";if(!await post({type:"text",text:t.slice(0,2000)}))i.value=t}
+async function sendTxt(){const i=$("cm"),t=i.value.trim();if(!t)return;i.value="";cmUpd();if(!await post({type:"text",text:t.slice(0,2000)})){i.value=t;cmUpd()}}
 async function sendFile(el){
   const f=el.files[0];el.value="";if(!f)return;
   if(f.type.startsWith("image/")){const d=await shrink(f);if(!d){toast("Image illisible");return}if(await post({type:"image",data:d,name:f.name}))toast("✓ Photo envoyée");return}
   if(f.size>160000){toast("Fichier trop lourd (160 Ko maximum)");return}
   const d=await rd(f);if(!d){toast("Lecture impossible");return}
-  if(await post({type:f.type.startsWith("audio/")?"audio":"file",data:d,name:f.name,size:f.size}))toast("✓ Fichier envoyé");
+  if(await post({type:f.type.startsWith("audio/")?"audio":"file",data:d,name:f.name,size:f.size,dur:f.type.startsWith("audio/")?await audDur(d):0}))toast("✓ Fichier envoyé");
 }
+const SV=(d,f)=>`<svg viewBox="0 0 24 24" width="24" height="24" fill="${f||"none"}" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
+const IC={
+  clip:SV('<path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"/>'),
+  cam:SV('<path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/>'),
+  mic:SV('<rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4"/>'),
+  send:SV('<path d="M2 21l21-9L2 3v7l15 2-15 2z"/>',"currentColor"),
+  trash:SV('<path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"/>')
+};
+function cmUpd(){const t=($("cm")&&$("cm").value.trim())||"";const b=$("cbtn"),c=$("cam");if(b&&!rec)b.innerHTML=t?IC.send:IC.mic;if(c)c.style.display=t?"none":""}
+function cAct(){const i=$("cm");if(rec){rec.stop();return}if(i&&i.value.trim()){sendTxt();return}recAudio()}
+const fmtD=sec=>{const s=Math.max(0,Math.round(sec||0));return Math.floor(s/60)+":"+String(s%60).padStart(2,"0")};
+const audDur=u=>new Promise(ok=>{try{const a=new Audio();a.preload="metadata";a.onloadedmetadata=()=>ok(isFinite(a.duration)?Math.round(a.duration):0);a.onerror=()=>ok(0);setTimeout(()=>ok(0),2500);a.src=u}catch(e){ok(0)}});
+function recUI(on){const c=document.querySelector(".composer");if(c)c.classList.toggle("rec",!!on);const b=$("cbtn");if(b)b.innerHTML=(on||($("cm")&&$("cm").value.trim()))?IC.send:IC.mic}
 async function recAudio(){
-  const b=$("cr");if(rec){rec.stop();return}
+  if(rec)return;
   try{
     const st=await navigator.mediaDevices.getUserMedia({audio:true}),mr=new MediaRecorder(st,{audioBitsPerSecond:24000}),ch=[];rec=mr;
     mr.ondataavailable=e=>ch.push(e.data);
-    mr.onstop=async()=>{st.getTracks().forEach(t=>t.stop());rec=null;const x=$("cr");if(x)x.textContent="🎤 Audio";const bl=new Blob(ch,{type:mr.mimeType||"audio/webm"});if(bl.size>160000){toast("Audio trop long (20 secondes maximum)");return}const d=await rd(bl);if(d&&await post({type:"audio",data:d,name:"audio"}))toast("✓ Audio envoyé")};
-    mr.start();if(b)b.textContent="⏹ Envoyer";setTimeout(()=>{if(rec===mr)mr.stop()},20000);
+    mr.onstop=async()=>{
+      st.getTracks().forEach(t=>t.stop());rec=null;clearInterval(tick);recUI(false);
+      if(mr.cancel)return;
+      const bl=new Blob(ch,{type:mr.mimeType||"audio/webm"});
+      if(bl.size>160000){toast("Audio trop long (20 secondes maximum)");return}
+      const dur=Math.max(1,Math.round((Date.now()-mr.t0)/1000)),d=await rd(bl);
+      if(d&&await post({type:"audio",data:d,name:"audio",dur}))toast("✓ Audio envoyé");
+    };
+    mr.t0=Date.now();mr.start();recUI(true);
+    const tick=setInterval(()=>{const x=$("crt");if(x)x.textContent=fmtD((Date.now()-mr.t0)/1000)},300);
+    setTimeout(()=>{if(rec===mr)mr.stop()},20000);
   }catch(e){toast("Micro indisponible ou refusé")}
 }
+function recCancel(){if(rec){rec.cancel=true;rec.stop()}}
 async function dlFile(i){
   const m=chat.msgs[i];if(!m||!DL)return;
   try{const s=atob(String(m.data||"").split(",")[1]||""),u=new Uint8Array(s.length);for(let k=0;k<s.length;k++)u[k]=s.charCodeAt(k);await DL.save({filename:m.name||"fichier",data:u});toast("✓ Fichier enregistré")}catch(e){toast("Enregistrement impossible")}
@@ -475,7 +590,7 @@ function chk(n,p,needP){
 function auth(){
   if(CLOUD&&!A.esp){espView();return}
   $("nav").innerHTML="";const first=!A.users.length;
-  $("app").innerHTML=`<h1>${first?"Créer le compte Super administrateur":"Connexion"}</h1><div class="sub">${first?"C’est le compte principal : il gère les autres comptes.":"Entrez votre nom d’utilisateur et votre mot de passe."}</div>
+  $("app").innerHTML=`<div class="sub" style="font-weight:700">🤝 NourApp Tontine</div><h1>${first?"Créer le compte Super administrateur":"Connexion"}</h1><div class="sub">${first?"C’est le compte principal : il gère les autres comptes.":"Entrez votre nom d’utilisateur et votre mot de passe."}</div>
   <div class="card"><label style="margin-top:0">Nom d’utilisateur</label><input id="au" placeholder="Ex. : awa" maxlength="30" autocomplete="username" autocapitalize="none">
   <label>Mot de passe</label><input id="ap" type="password" placeholder="${first?"4 caractères minimum":"Votre mot de passe"}" autocomplete="${first?"new-password":"current-password"}" ${first?"":`onkeydown="if(event.key==='Enter')login()"`}>
   ${first?`<label>Confirmer le mot de passe</label><input id="ap2" type="password" placeholder="Retapez le mot de passe" autocomplete="new-password">`:""}
@@ -562,5 +677,6 @@ function delU(id){
   A.users=A.users.filter(x=>x.id!==id);confU=null;save();render();toast("✓ Compte retiré");
 }
 render();
-if(CLOUD){cloudInit().then(()=>{if(A.esp)startSync()}).catch(()=>toast("Serveur injoignable : mode hors connexion"))}
+if(A.notif&&"serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
+if(CLOUD){setInterval(syncNotif,3000);cloudInit().then(()=>{if(A.esp)startSync()}).catch(()=>toast("Serveur injoignable : mode hors connexion"))}
 </script></body></html>
